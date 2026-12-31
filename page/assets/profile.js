@@ -115,9 +115,9 @@ function renderFavoritesAndHistory() {
 }
 
 function updateThemeSegButtons() {
-  const isDark = document.documentElement.classList.contains("dark")
+  const current = window.OmniTheme?.get ? window.OmniTheme.get() : (localStorage.getItem("omni_theme") || "system")
   document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-    btn.classList.toggle("active", (btn.dataset.setTheme === "dark") === isDark)
+    btn.classList.toggle("active", btn.dataset.setTheme === current)
   })
 }
 
@@ -413,20 +413,46 @@ els.passwordForm.addEventListener("submit", async (e) => {
   }
 })
 
+document.querySelectorAll("[data-prof-sec]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.profSec
+    document.querySelectorAll("[data-prof-sec]").forEach((b) => b.classList.toggle("active", b === btn))
+    document.querySelectorAll("[data-profile-section]").forEach((card) => {
+      const show = target === "all" || card.dataset.profileSection === target
+      card.style.display = show ? "" : "none"
+      if (show) {
+        card.style.animation = "none"
+        void card.offsetWidth
+        card.style.animation = ""
+      }
+    })
+  })
+})
+
 document.querySelectorAll("[data-set-theme]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.setTheme
-    const isDark = target === "dark"
-    localStorage.setItem("omni_theme", target)
-    document.documentElement.classList.toggle("dark", isDark)
+    if (window.OmniTheme?.set) {
+      window.OmniTheme.set(target)
+    } else {
+      localStorage.setItem("omni_theme", target)
+      const isDark = target === "dark" || (target === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches)
+      document.documentElement.classList.toggle("dark", isDark)
+    }
     updateThemeSegButtons()
-    const toggle = document.querySelector("[data-theme-toggle]")
-    if (toggle) toggle.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro")
   })
 })
 
 const themeObs = new MutationObserver(updateThemeSegButtons)
 themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+window.addEventListener("storage", (e) => {
+  if (e.key === "omni_theme") updateThemeSegButtons()
+})
+document.addEventListener("click", (e) => {
+  if (e.target?.closest?.("[data-theme-opt], [data-drawer-theme]")) {
+    setTimeout(updateThemeSegButtons, 0)
+  }
+})
 updateThemeSegButtons()
 
 els.logoutBtn.addEventListener("click", async () => {

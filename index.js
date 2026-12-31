@@ -54,34 +54,59 @@ function writeJsonFile(filePath, data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8")
 }
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
+
+const DEFAULT_SETTINGS = {
+  name: "OmniAPI",
+  slogan: "Infraestructura REST precisa y unificada",
+  version: "1.0.0",
+  description: "Plataforma REST unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key.",
+  maintenance: { enabled: false, message: "" },
+  bannerImage: "/src/assets/images/omni_desk_edition_1798721525466.jpg",
+  previewImage: "/src/assets/images/omni_desk_edition_1798721525466.jpg",
+  header: { status: "Operativo" },
+  apiSettings: { creator: "Veyrion", requireApikey: false, apikey: {} },
+  categories: [],
+  apiKeys: [],
+}
+
+let cachedSettingsData = null
+let cachedSettingsMtime = -1
+
 function getSettings() {
-  return readJsonFile(settingsPath, {
-    name: "OmniAPI",
-    slogan: "One API. Infinite Possibilities.",
-    version: "1.0.0",
-    description: "One API. Infinite Possibilities. Plataforma REST API unificada.",
-    maintenance: { enabled: false, message: "" },
-    bannerImage: "/src/assets/images/omni_api_banner_1798679029662.jpg",
-    previewImage: "/src/assets/images/omni_api_banner_1798679029662.jpg",
-    header: { status: "Operativo" },
-    apiSettings: { creator: "Veyrion", requireApikey: false, apikey: {} },
-    categories: [],
-    apiKeys: [],
-  })
+  try {
+    const stat = fs.statSync(settingsPath)
+    if (cachedSettingsData && stat.mtimeMs === cachedSettingsMtime) {
+      return cachedSettingsData
+    }
+    const parsed = JSON.parse(fs.readFileSync(settingsPath, "utf-8"))
+    cachedSettingsData = parsed
+    cachedSettingsMtime = stat.mtimeMs
+    return parsed
+  } catch {
+    return cachedSettingsData || DEFAULT_SETTINGS
+  }
 }
 
 function sanitizePublicSettings(raw) {
   return {
     name: raw.name || "OmniAPI",
-    slogan: raw.slogan || "One API. Infinite Possibilities.",
+    slogan: raw.slogan || "Infraestructura REST precisa y unificada",
     version: raw.version || "1.0.0",
     description: raw.description || "",
     maintenance: {
       enabled: Boolean(raw.maintenance?.enabled),
       message: raw.maintenance?.message || "",
     },
-    bannerImage: raw.bannerImage || "/src/assets/images/omni_api_banner_1798679029662.jpg",
-    previewImage: raw.previewImage || "/src/assets/images/omni_api_banner_1798679029662.jpg",
+    bannerImage: raw.bannerImage || "/src/assets/images/omni_desk_edition_1798721525466.jpg",
+    previewImage: raw.previewImage || "/src/assets/images/omni_desk_edition_1798721525466.jpg",
     header: {
       status: raw.header?.status || "Operativo",
     },
@@ -114,21 +139,26 @@ function sendErrorResponse(req, res, statusCode, title, message) {
     })
   }
 
+  const safeTitle = escapeHtml(title)
+  const safeMessage = escapeHtml(message)
+  const safeCode = escapeHtml(statusCode)
+
   return res.status(statusCode).send(`<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${statusCode} — ${title} · Omni API</title>
-  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <title>${safeCode} — ${safeTitle} · Omni API</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/omni.css" />
+  <script src="/assets/theme.js"></script>
 </head>
 <body class="error-page">
   <main class="error-shell">
-    <p class="error-code mono">${statusCode}</p>
-    <h1>${title}</h1>
-    <p class="muted">${message}</p>
+    <p class="error-code mono">${safeCode}</p>
+    <h1>${safeTitle}</h1>
+    <p class="muted">${safeMessage}</p>
     <div class="error-actions">
       <a href="/" class="btn btn-primary">Volver al inicio</a>
       <a href="/docs" class="btn btn-secondary">Ver documentación</a>
@@ -147,6 +177,7 @@ app.use(express.urlencoded({ extended: false }))
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff")
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin")
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
   next()
 })
 
@@ -163,17 +194,20 @@ app.use((req, res, next) => {
   return publicCors(req, res, next)
 })
 
-// Real in-memory telemetry for the Admin Panel
+// Real in-memory telemetry for Admin Panel & public activity stats (zero PII/keys)
 const apiTelemetry = {
   startedAt: Date.now(),
   totalRequests: 0,
   successRequests: 0,
   errorRequests: 0,
   endpointCounts: new Map(),
+  endpointStats: new Map(),
+  recentTimestamps: [],
   recentLogs: [],
 }
 
 function recordTelemetry(entry) {
+  const nowMs = Date.now()
   apiTelemetry.totalRequests++
   if (entry.status >= 400) {
     apiTelemetry.errorRequests++
@@ -182,6 +216,19 @@ function recordTelemetry(entry) {
   }
   const key = entry.path
   apiTelemetry.endpointCounts.set(key, (apiTelemetry.endpointCounts.get(key) || 0) + 1)
+
+  const prev = apiTelemetry.endpointStats.get(key) || { count: 0, totalMs: 0, lastUsedAt: null, lastStatus: 0 }
+  prev.count++
+  prev.totalMs += Number(entry.durationMs || 0)
+  prev.lastUsedAt = entry.timestamp
+  prev.lastStatus = Number(entry.status || 0)
+  apiTelemetry.endpointStats.set(key, prev)
+
+  apiTelemetry.recentTimestamps.push(nowMs)
+  if (apiTelemetry.recentTimestamps.length > 500) {
+    apiTelemetry.recentTimestamps.splice(0, apiTelemetry.recentTimestamps.length - 500)
+  }
+
   apiTelemetry.recentLogs.unshift(entry)
   if (apiTelemetry.recentLogs.length > 60) {
     apiTelemetry.recentLogs.length = 60
@@ -260,14 +307,8 @@ app.use((req, res, next) => {
     })
   }
 
-  const currentSettings = getSettings()
-  if (tracked && currentSettings.apiSettings?.requireApikey === false) {
-    return next()
-  }
-
   const isStaticAsset =
     req.path.startsWith("/assets/") ||
-    req.path.startsWith("/src/images/") ||
     req.path.startsWith("/src/assets/")
 
   if (isStaticAsset) {
@@ -384,21 +425,15 @@ app.use((req, res, next) => {
 })
 
 // Static assets
-app.use("/assets", express.static(path.join(__dirname, "page", "assets")))
-app.use("/src/images", express.static(path.join(__dirname, "src", "images")))
-app.use("/src/assets/images", express.static(path.join(__dirname, "src", "assets", "images")))
+app.use("/assets", express.static(path.join(__dirname, "page", "assets"), { maxAge: "1h" }))
+app.use("/src/assets/images", express.static(path.join(__dirname, "src", "assets", "images"), { maxAge: "1d" }))
 
 app.get("/api/preview-image", (req, res) => {
-  const heroPath = path.join(__dirname, "src", "assets", "images", "omni_api_banner_1798679029662.jpg")
+  const heroPath = path.join(__dirname, "src", "assets", "images", "omni_desk_edition_1798721525466.jpg")
   if (fs.existsSync(heroPath)) {
     res.setHeader("Content-Type", "image/jpeg")
     res.setHeader("Cache-Control", "public, max-age=86400")
     return res.sendFile(heroPath)
-  }
-  const svgLogo = path.join(__dirname, "src", "images", "omni-logo.svg")
-  if (fs.existsSync(svgLogo)) {
-    res.setHeader("Content-Type", "image/svg+xml")
-    return res.sendFile(svgLogo)
   }
   return res.status(404).json({ status: false, error: "Imagen no encontrada" })
 })
@@ -415,6 +450,92 @@ app.get("/api/settings", (req, res) => {
 
 app.get("/api/notifications", (req, res) => {
   res.json(readJsonFile(notificationsPath, []))
+})
+
+// Public sanitized live activity & category usage stats (zero secrets, zero IPs, zero API keys)
+app.get("/api/stats", (req, res) => {
+  const raw = getSettings()
+  const categories = Array.isArray(raw.categories) ? raw.categories : []
+  const now = Date.now()
+  const uptimeSeconds = Math.max(0, Math.floor((now - apiTelemetry.startedAt) / 1000))
+  const hourAgo = now - 60 * 60 * 1000
+  const todayStart = new Date()
+  todayStart.setHours(0, 0, 0, 0)
+  const todayMs = todayStart.getTime()
+
+  const requestsLastHour = apiTelemetry.recentTimestamps.filter((t) => t >= hourAgo).length
+  const requestsToday = apiTelemetry.recentTimestamps.filter((t) => t >= todayMs).length
+
+  const totalReq = apiTelemetry.totalRequests
+  const successRate = totalReq > 0 ? Math.round((apiTelemetry.successRequests / totalReq) * 100) : null
+
+  const recentDurations = apiTelemetry.recentLogs
+    .map((l) => Number(l.durationMs))
+    .filter((n) => Number.isFinite(n) && n >= 0)
+  const avgLatencyMs = recentDurations.length
+    ? Math.round(recentDurations.reduce((a, b) => a + b, 0) / recentDurations.length)
+    : null
+
+  const endpointsOut = {}
+  for (const [epPath, st] of apiTelemetry.endpointStats.entries()) {
+    endpointsOut[epPath] = {
+      uses: st.count,
+      avgMs: st.count > 0 ? Math.round(st.totalMs / st.count) : null,
+      lastUsedAt: st.lastUsedAt,
+      lastStatus: st.lastStatus,
+    }
+  }
+
+  const categoryStats = categories.map((cat) => {
+    const items = Array.isArray(cat.items) ? cat.items : []
+    const ready = items.filter((i) => (i.status || "ready") === "ready").length
+    let uses = 0
+    let totalMs = 0
+    let lastUsedAt = null
+    let lastUsedMs = 0
+
+    for (const item of items) {
+      const bp = String(item.path || "").split("?")[0]
+      const st = apiTelemetry.endpointStats.get(bp)
+      if (!st) continue
+      uses += st.count
+      totalMs += st.totalMs
+      if (st.lastUsedAt) {
+        const ts = Date.parse(st.lastUsedAt)
+        if (Number.isFinite(ts) && ts > lastUsedMs) {
+          lastUsedMs = ts
+          lastUsedAt = st.lastUsedAt
+        }
+      }
+    }
+
+    return {
+      name: cat.name,
+      endpoints: items.length,
+      ready,
+      uses,
+      avgMs: uses > 0 ? Math.round(totalMs / uses) : null,
+      lastUsedAt,
+    }
+  })
+
+  res.setHeader("Cache-Control", "no-store")
+  res.json({
+    status: true,
+    startedAt: new Date(apiTelemetry.startedAt).toISOString(),
+    serverTime: new Date(now).toISOString(),
+    uptimeSeconds,
+    totalRequests: totalReq,
+    successRequests: apiTelemetry.successRequests,
+    errorRequests: apiTelemetry.errorRequests,
+    successRate,
+    avgLatencyMs,
+    requestsLastHour,
+    requestsToday,
+    lastRequestAt: apiTelemetry.recentLogs[0]?.timestamp || null,
+    categories: categoryStats,
+    endpoints: endpointsOut,
+  })
 })
 
 // ==================== AUTH ROUTES ====================
@@ -1012,25 +1133,6 @@ app.delete("/api/admin/notifications/:id", requireAdmin, (req, res) => {
   }
   writeJsonFile(notificationsPath, next)
   res.json({ status: true, message: "Aviso eliminado." })
-})
-
-// Inject creator metadata into JSON responses for public API routes
-app.use((req, res, next) => {
-  if (isTrackedApiEndpoint(req.path)) {
-    const originalJson = res.json.bind(res)
-    res.json = (data) => {
-      if (data && typeof data === "object" && !Array.isArray(data)) {
-        const currentSettings = getSettings()
-        return originalJson({
-          status: data.status ?? true,
-          creator: currentSettings.apiSettings?.creator || "Omni API",
-          ...data,
-        })
-      }
-      return originalJson(data)
-    }
-  }
-  next()
 })
 
 // Dynamically load all API routes from src/api/*

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi perfil — OmniAPI</title>
-  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/omni.css" />
   <link rel="stylesheet" href="/assets/profile.css" />
   <script src="/assets/theme.js"></script>
@@ -24,21 +24,13 @@
         <span>OmniAPI</span>
       </a>
 
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="/" class="nav-link hide-mobile">Inicio</a>
-        <a href="/docs" class="nav-link">Documentación</a>
-        <a href="/profile" class="nav-link active">Perfil</a>
-        <a href="/admin" id="adminNavLink" class="nav-link" style="display:none;">Panel Admin</a>
-      </nav>
-
       <div class="topbar-actions">
-        <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="cmd-trigger-label">Buscar</span>
-          <kbd class="cmd-kbd">Ctrl K</kbd>
+        <a href="/admin" id="adminNavLink" class="btn btn-secondary btn-sm" style="display:none;">Admin</a>
+        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)" title="Buscar (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
-        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Cerrar sesión</button>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Salir</button>
       </div>
     </div>
   </header>
@@ -68,18 +60,20 @@
           <button type="button" class="btn btn-ghost btn-sm" id="avatarRemoveBtn" style="display:none;">Quitar foto</button>
         </div>
 
-        <div class="profile-rail-links">
-          <a href="/support" class="rail-link">
-            <span>Centro de soporte</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
+        <nav class="profile-sec-menu" aria-label="Secciones de la cuenta">
+          <button type="button" class="profile-sec-btn active" data-prof-sec="all"><span>Vista completa</span><span class="sec-arrow">→</span></button>
+          <button type="button" class="profile-sec-btn" data-prof-sec="key"><span>API Key</span><span class="sec-arrow">→</span></button>
+          <button type="button" class="profile-sec-btn" data-prof-sec="activity"><span>Favoritos y actividad</span><span class="sec-arrow">→</span></button>
+          <button type="button" class="profile-sec-btn" data-prof-sec="info"><span>Información personal</span><span class="sec-arrow">→</span></button>
+          <button type="button" class="profile-sec-btn" data-prof-sec="security"><span>Seguridad</span><span class="sec-arrow">→</span></button>
+          <button type="button" class="profile-sec-btn" data-prof-sec="prefs"><span>Interfaz</span><span class="sec-arrow">→</span></button>
+        </nav>
       </aside>
 
       <!-- Settings Column -->
       <div class="profile-content">
         <!-- Personal API Key Vault with 0/5 rotation limit -->
-        <section class="profile-card">
+        <section class="profile-card" data-profile-section="key">
           <div class="profile-card-head">
             <div>
               <h2>Mi API Key</h2>
@@ -140,7 +134,7 @@
         </section>
 
         <!-- Favorites & Recent Real Activity -->
-        <section class="profile-card">
+        <section class="profile-card" data-profile-section="activity">
           <div class="profile-card-head">
             <div>
               <h2>Favoritos y actividad reciente</h2>
@@ -165,7 +159,7 @@
         </section>
 
         <!-- Edit Name & Email -->
-        <section class="profile-card">
+        <section class="profile-card" data-profile-section="info">
           <div class="profile-card-head">
             <div>
               <h2>Información personal</h2>
@@ -190,7 +184,7 @@
         </section>
 
         <!-- Change Password + real strength meter -->
-        <section class="profile-card">
+        <section class="profile-card" data-profile-section="security">
           <div class="profile-card-head">
             <div>
               <h2>Seguridad y contraseña</h2>
@@ -225,7 +219,7 @@
         </section>
 
         <!-- Interface preferences -->
-        <section class="profile-card">
+        <section class="profile-card" data-profile-section="prefs">
           <div class="profile-card-head">
             <div>
               <h2>Preferencias de interfaz</h2>
@@ -236,9 +230,10 @@
             <div class="pref-row">
               <div>
                 <h3 class="sub-card-title" style="margin-bottom:2px;">Tema visual</h3>
-                <p class="hint-line">Alterna entre el modo claro Mineral y el modo oscuro Obsidian.</p>
+                <p class="hint-line">Sincroniza con tu sistema o elige entre el modo claro Alabastro y el modo oscuro Zafiro.</p>
               </div>
               <div class="seg-tabs" role="group" aria-label="Seleccionar tema">
+                <button type="button" class="seg-tab" data-set-theme="system">Sistema</button>
                 <button type="button" class="seg-tab" data-set-theme="light">Claro</button>
                 <button type="button" class="seg-tab" data-set-theme="dark">Oscuro</button>
               </div>

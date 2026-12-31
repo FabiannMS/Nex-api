@@ -7,6 +7,9 @@
   let lastRawText = ""
   let testerLang = "curl"
   let userApiKey = ""
+  let liveStats = null
+  let uptimeBaseSec = 0
+  let uptimeSyncedAt = 0
 
   const els = {
     sidebar: document.getElementById("docsSidebar"),
@@ -92,6 +95,49 @@
     return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || "OM").slice(0, 2).toUpperCase()
   }
 
+  let activeRequestController = null
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+  }
+
+  function highlightJsonSafe(rawText) {
+    const safe = escapeHtml(rawText)
+    return safe.replace(
+      /(&quot;(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\&]|&(?!quot;))*&quot;(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+      (match, _group, isKey) => {
+        if (match.startsWith("&quot;")) {
+          if (isKey) return `<span class="tk-kw">${match}</span>`
+          return `<span class="tk-str">${match}</span>`
+        }
+        if (match === "true" || match === "false") return `<span class="tk-bool">${match}</span>`
+        if (match === "null") return `<span class="tk-null">${match}</span>`
+        return `<span class="tk-num">${match}</span>`
+      }
+    )
+  }
+
+  function setHighlightedJson(preEl, text, isJson) {
+    preEl.dataset.raw = text
+    if (isJson) {
+      preEl.innerHTML = highlightJsonSafe(text)
+    } else {
+      preEl.textContent = text
+    }
+  }
+
+  function abortActiveRequest() {
+    if (activeRequestController) {
+      try { activeRequestController.abort() } catch {}
+      activeRequestController = null
+    }
+  }
+
   function cleanupObjectUrl() {
     if (activeObjectUrl) {
       URL.revokeObjectURL(activeObjectUrl)
@@ -175,6 +221,12 @@
           thumbnail: "...",
         },
       ]
+    } else if (p.startsWith("/ai/gemini")) {
+      sampleResult = {
+        model: "gemini-helium",
+        prompt: "...",
+        response: "...",
+      }
     } else if (p.startsWith("/ai/")) {
       sampleResult = {
         response: "...",
@@ -559,12 +611,17 @@
 
         const panelBody = document.createElement("div")
         const pre = document.createElement("pre")
-        pre.textContent = buildSampleJson(item, "ok")
+        setHighlightedJson(pre, buildSampleJson(item, "ok"), true)
         panelBody.appendChild(pre)
 
         let panelObjUrl = null
         let panelIsMedia = false
+        let panelAbort = null
         const revokePanelUrl = () => {
+          if (panelAbort) {
+            try { panelAbort.abort() } catch {}
+            panelAbort = null
+          }
           if (panelObjUrl) {
             URL.revokeObjectURL(panelObjUrl)
             panelObjUrl = null
@@ -580,7 +637,7 @@
           panelIsMedia = false
           setPanelTab(tabOk)
           panelBody.innerHTML = ""
-          pre.textContent = buildSampleJson(item, "ok")
+          setHighlightedJson(pre, buildSampleJson(item, "ok"), true)
           panelBody.appendChild(pre)
         })
 
@@ -589,7 +646,7 @@
           panelIsMedia = false
           setPanelTab(tabErr)
           panelBody.innerHTML = ""
-          pre.textContent = buildSampleJson(item, "err")
+          setHighlightedJson(pre, buildSampleJson(item, "err"), true)
           panelBody.appendChild(pre)
         })
 
@@ -598,10 +655,14 @@
           panelIsMedia = false
           setPanelTab(tabLive)
           panelBody.innerHTML = ""
-          pre.textContent = "Consultando servidor..."
+          setHighlightedJson(pre, "Consultando servidor...", false)
           panelBody.appendChild(pre)
+          const controller = new AbortController()
+          panelAbort = controller
+          const timeoutId = setTimeout(() => controller.abort(), 30000)
           try {
-            const res = await fetch(fullDisplayUrl)
+            const res = await fetch(fullDisplayUrl, { signal: controller.signal })
+            clearTimeout(timeoutId)
             const ct = res.headers.get("content-type") || ""
             if (ct.startsWith("image/")) {
               const blob = await res.blob()
@@ -629,26 +690,35 @@
               panelBody.appendChild(wrap)
             } else {
               const text = await res.text()
+              let isJson = false
+              let formatted = text
               try {
-                pre.textContent = JSON.stringify(JSON.parse(text), null, 2)
+                formatted = JSON.stringify(JSON.parse(text), null, 2)
+                isJson = true
               } catch {
-                pre.textContent = text
+                // plain text
               }
+              setHighlightedJson(pre, formatted, isJson)
               panelBody.innerHTML = ""
               panelBody.appendChild(pre)
             }
           } catch (err) {
-            pre.textContent = JSON.stringify(
+            clearTimeout(timeoutId)
+            if (err?.name === "AbortError" && panelAbort !== controller) return
+            const errJson = JSON.stringify(
               {
                 status: false,
                 creator: settings?.apiSettings?.creator || "Veyrion",
                 api: settings?.name || "OmniAPI",
-                message: err.message || "Error de conexión",
+                message: err?.name === "AbortError" ? "Tiempo de espera agotado (30s)" : err.message || "Error de conexión",
                 result: null,
               },
               null,
               2
             )
+            setHighlightedJson(pre, errJson, true)
+          } finally {
+            if (panelAbort === controller) panelAbort = null
           }
         })
 
@@ -657,7 +727,7 @@
             window.OmniUI.toast("La respuesta es multimedia, usa Copiar URL.", "info")
             return
           }
-          window.OmniUI.copy(pre.textContent, "JSON copiado")
+          window.OmniUI.copy(pre.dataset.raw || pre.textContent, "JSON copiado")
         })
 
         jsonPanel.append(panelHead, urlStrip, panelBody)
@@ -667,11 +737,46 @@
           jsonBtn.textContent = isOpen ? "Ocultar JSON" : "Respuesta JSON"
         })
 
-        row.append(top, descEl, jsonPanel)
+        row.append(top, descEl)
+        const epStat = liveStats?.endpoints?.[basePath]
+        if (epStat && epStat.uses > 0) {
+          const epMeta = document.createElement("div")
+          epMeta.className = "endpoint-meta-line"
+          const parts = [`${epStat.uses} ${epStat.uses === 1 ? "uso" : "usos"}`]
+          if (epStat.lastUsedAt && window.OmniStats) parts.push(`Último ${window.OmniStats.formatShortTime(epStat.lastUsedAt)}`)
+          if (epStat.avgMs !== null) parts.push(`${epStat.avgMs} ms`)
+          epMeta.textContent = parts.join(" · ")
+          row.appendChild(epMeta)
+        }
+        row.appendChild(jsonPanel)
         list.appendChild(row)
       })
 
       section.appendChild(list)
+
+      // Bottom summary footer for EVERY category (real uses, active routes, latency, last used time)
+      const catStat = (liveStats?.categories || []).find((c) => c.name === cat.name)
+      const catFoot = document.createElement("div")
+      catFoot.className = "cat-section-foot"
+      const leftStats = document.createElement("div")
+      leftStats.className = "cat-foot-stats"
+      const readyInCat = items.filter((i) => (i.status || "ready") === "ready").length
+      const catUses = Number(catStat?.uses || 0)
+      leftStats.innerHTML =
+        `<span><strong>${catUses}</strong> ${catUses === 1 ? "uso" : "usos"}</span>` +
+        `<span aria-hidden="true">·</span>` +
+        `<span><strong>${readyInCat}/${items.length}</strong> ${items.length === 1 ? "ruta activa" : "rutas activas"}</span>` +
+        (catStat?.avgMs !== null && catStat?.avgMs !== undefined
+          ? `<span aria-hidden="true">·</span><span><strong>${catStat.avgMs} ms</strong> prom.</span>`
+          : "")
+      const rightTime = document.createElement("span")
+      rightTime.className = "cat-foot-time"
+      rightTime.textContent = catStat?.lastUsedAt && window.OmniStats
+        ? `Último uso: ${window.OmniStats.formatShortTime(catStat.lastUsedAt)} · ${window.OmniStats.formatRelative(catStat.lastUsedAt)}`
+        : "Sin usos registrados aún"
+      catFoot.append(leftStats, rightTime)
+      section.appendChild(catFoot)
+
       els.content.appendChild(section)
     })
 
@@ -752,7 +857,7 @@
         label.className = "mono"
         label.style.fontSize = "0.8rem"
         label.htmlFor = `param-${key}`
-        label.textContent = key === "key" ? (needsKey ? "key (requerida)" : "key (tu API key)") : key
+        label.textContent = key === "key" ? (needsKey ? "key (requerida)" : "key (opcional · acceso abierto)") : key
         const input = document.createElement("input")
         input.id = `param-${key}`
         input.type = "text"
@@ -761,7 +866,7 @@
         input.value = key === "key" ? userApiKey || "" : defaults.get(key) || ""
         input.placeholder =
           key === "key"
-            ? "Tu API key del perfil"
+            ? (needsKey ? "Tu API key del perfil" : "Opcional mientras el acceso esté abierto")
             : item.params?.[key] || `Valor para ${key}`
         input.addEventListener("input", refreshTesterUrl)
         field.appendChild(label)
@@ -776,7 +881,12 @@
 
   async function executeRequest() {
     if (!activeEndpoint) return
+    abortActiveRequest()
     cleanupObjectUrl()
+    const controller = new AbortController()
+    activeRequestController = controller
+    const timeoutId = setTimeout(() => controller.abort(), 30000)
+
     const url = buildFullUrl(activeEndpoint, readParamInputs())
     els.testerUrl.textContent = url
     els.testerSend.disabled = true
@@ -785,11 +895,13 @@
     els.testerStatus.textContent = "Solicitando..."
     els.testerResponseContent.innerHTML = '<div class="response-body">Esperando respuesta del servidor...</div>'
     els.testerCopyResp.style.display = "none"
+    if (els.testerDownloadResp) els.testerDownloadResp.style.display = "none"
     lastRawText = ""
 
     const started = performance.now()
     try {
-      const response = await fetch(url)
+      const response = await fetch(url, { signal: controller.signal })
+      clearTimeout(timeoutId)
       const ms = Math.round(performance.now() - started)
       const contentType = response.headers.get("content-type") || ""
       els.testerStatus.textContent = `HTTP ${response.status} · ${ms} ms`
@@ -842,22 +954,27 @@
       } else {
         const text = await response.text()
         let formatted = text
+        let isJson = false
         try {
           formatted = JSON.stringify(JSON.parse(text), null, 2)
+          isJson = true
         } catch {
           // leave plain text
         }
         lastRawText = formatted
         const pre = document.createElement("pre")
         pre.className = "response-body"
-        pre.textContent = formatted
+        setHighlightedJson(pre, formatted, isJson)
         els.testerResponseContent.innerHTML = ""
         els.testerResponseContent.appendChild(pre)
         els.testerCopyResp.style.display = "inline-block"
         if (els.testerDownloadResp) els.testerDownloadResp.style.display = "inline-block"
       }
     } catch (err) {
-      els.testerStatus.textContent = "Error de red"
+      clearTimeout(timeoutId)
+      if (err?.name === "AbortError" && activeRequestController !== controller) return
+      const isTimeout = err?.name === "AbortError"
+      els.testerStatus.textContent = isTimeout ? "Tiempo agotado (30s)" : "Error de red"
       if (els.testerLatencyTrack && els.testerLatencyFill) {
         els.testerLatencyTrack.style.display = "block"
         els.testerLatencyFill.style.width = "100%"
@@ -865,12 +982,18 @@
       }
       const pre = document.createElement("pre")
       pre.className = "response-body"
-      pre.textContent = err.message || "No se pudo completar la solicitud."
+      pre.textContent = isTimeout
+        ? "La solicitud tardó más de 30 segundos y se canceló automáticamente."
+        : err.message || "No se pudo completar la solicitud."
       els.testerResponseContent.innerHTML = ""
       els.testerResponseContent.appendChild(pre)
     } finally {
-      els.testerSend.disabled = false
-      els.testerSend.textContent = "Enviar solicitud"
+      clearTimeout(timeoutId)
+      if (activeRequestController === controller) {
+        activeRequestController = null
+        els.testerSend.disabled = false
+        els.testerSend.textContent = "Enviar solicitud"
+      }
     }
   }
 
@@ -993,11 +1116,13 @@
 
   els.testerClose.addEventListener("click", () => {
     els.testerBackdrop.classList.remove("open")
+    abortActiveRequest()
     cleanupObjectUrl()
   })
   els.testerBackdrop.addEventListener("click", (e) => {
     if (e.target === els.testerBackdrop) {
       els.testerBackdrop.classList.remove("open")
+      abortActiveRequest()
       cleanupObjectUrl()
     }
   })
@@ -1135,9 +1260,17 @@
       if (session.authenticated) {
         els.authCalloutText.textContent = requireKey
           ? "La API requiere autenticación. Tu clave personal se completará automáticamente en el probador."
-          : "Sesión iniciada. Puedes ver o rotar tu API key personal (hasta 5 cambios) en tu perfil."
-        els.authCalloutBtn.href = "/profile"
-        els.authCalloutBtn.textContent = "Ver mi perfil"
+          : "Sesión iniciada. Tu API key personal está lista para usar en el probador."
+        if (userApiKey) {
+          els.authCalloutBtn.href = "#"
+          els.authCalloutBtn.textContent = "Copiar API key"
+          els.authCalloutBtn.onclick = (e) => {
+            e.preventDefault()
+            window.OmniUI.copy(userApiKey, "API key copiada")
+          }
+        } else {
+          els.authCalloutBtn.style.display = "none"
+        }
       } else {
         els.authCalloutText.textContent = requireKey
           ? "Esta instancia requiere una API key válida. Inicia sesión o regístrate para obtener la tuya."
@@ -1149,6 +1282,7 @@
       if (window.OmniPalette?.setSettings) window.OmniPalette.setSettings(settings)
       renderSidebar(settings.categories || [])
       renderEndpoints()
+      loadDocsStats()
 
       const shared = new URLSearchParams(window.location.search).get("endpoint")
       if (shared) {
@@ -1172,4 +1306,89 @@
     .catch(() => {
       els.content.innerHTML = '<div class="empty-state"><p>No se pudo cargar la documentación.</p></div>'
     })
+
+  function tickDocsClock() {
+    if (!window.OmniStats) return
+    const now = new Date()
+    const clockEl = document.getElementById("docsClockTime")
+    const dateEl = document.getElementById("docsClockDate")
+    if (clockEl) clockEl.textContent = window.OmniStats.formatClock(now)
+    if (dateEl) dateEl.textContent = window.OmniStats.formatDateLong(now)
+    if (uptimeSyncedAt > 0) {
+      const elapsed = Math.floor((Date.now() - uptimeSyncedAt) / 1000)
+      const upEl = document.getElementById("docsUptime")
+      if (upEl) upEl.textContent = window.OmniStats.formatUptime(uptimeBaseSec + elapsed)
+    }
+  }
+
+  function renderDocsStatsPanel(data) {
+    if (!data || !window.OmniStats) return
+    liveStats = data
+    uptimeBaseSec = Number(data.uptimeSeconds || 0)
+    uptimeSyncedAt = Date.now()
+    tickDocsClock()
+
+    window.OmniUI.animateCount(document.getElementById("docsUsesTotal"), data.totalRequests || 0)
+    window.OmniUI.animateCount(document.getElementById("docsUsesHour"), data.requestsLastHour || 0)
+    const todayEl = document.getElementById("docsUsesToday")
+    if (todayEl) todayEl.textContent = `${data.requestsToday || 0} hoy`
+    const rateEl = document.getElementById("docsSuccessRate")
+    if (rateEl) rateEl.textContent = data.successRate === null ? "—" : `${data.successRate}%`
+    const lastEl = document.getElementById("docsLastReq")
+    if (lastEl) lastEl.textContent = data.lastRequestAt ? `Último: ${window.OmniStats.formatShortTime(data.lastRequestAt)}` : "Sin solicitudes aún"
+    const latEl = document.getElementById("docsAvgLatency")
+    if (latEl) latEl.textContent = data.avgLatencyMs === null ? "—" : `${data.avgLatencyMs} ms`
+    const syncEl = document.getElementById("docsStatsSync")
+    if (syncEl) syncEl.textContent = window.OmniStats.formatClock(new Date())
+
+    const bars = document.getElementById("docsCategoryBars")
+    if (bars) {
+      const cats = Array.isArray(data.categories) ? data.categories : []
+      const maxUses = Math.max(1, ...cats.map((c) => Number(c.uses || 0)))
+      bars.innerHTML = ""
+      cats.forEach((c) => {
+        const item = document.createElement("div")
+        item.className = "activity-bar-item"
+        const meta = document.createElement("div")
+        meta.className = "activity-bar-meta"
+        const name = document.createElement("strong")
+        name.textContent = c.name
+        const info = document.createElement("span")
+        const parts = [`${c.uses || 0} ${c.uses === 1 ? "uso" : "usos"}`]
+        if (c.avgMs !== null) parts.push(`${c.avgMs} ms`)
+        if (c.lastUsedAt) parts.push(window.OmniStats.formatShortTime(c.lastUsedAt))
+        info.textContent = parts.join(" · ")
+        meta.append(name, info)
+
+        const track = document.createElement("div")
+        track.className = "activity-bar-track"
+        const fill = document.createElement("div")
+        fill.className = "activity-bar-fill"
+        track.appendChild(fill)
+        item.append(meta, track)
+        bars.appendChild(item)
+
+        const pct = c.uses > 0 ? Math.max(6, Math.round((c.uses / maxUses) * 100)) : 0
+        requestAnimationFrame(() => {
+          fill.style.width = `${pct}%`
+        })
+      })
+    }
+
+    if (settings) renderEndpoints()
+  }
+
+  async function loadDocsStats() {
+    try {
+      if (window.OmniStats) renderDocsStatsPanel(await window.OmniStats.fetchStats())
+    } catch {
+      // silent fallback
+    }
+  }
+
+  tickDocsClock()
+  setInterval(tickDocsClock, 1000)
+  setInterval(() => {
+    if (!document.hidden) loadDocsStats()
+  }, 30000)
 })()

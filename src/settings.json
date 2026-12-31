@@ -1,14 +1,14 @@
 {
   "name": "OmniAPI",
-  "slogan": "One API. Infinite Possibilities.",
+  "slogan": "Infraestructura REST precisa y unificada",
   "version": "1.0.0",
-  "description": "One API. Infinite Possibilities. Plataforma REST API unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key.",
+  "description": "Plataforma REST unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key.",
   "maintenance": {
     "enabled": false,
     "message": "OmniAPI se encuentra en mantenimiento programado. Volvemos pronto."
   },
-  "bannerImage": "/src/assets/images/omni_api_banner_1798679029662.jpg",
-  "previewImage": "/src/assets/images/omni_api_banner_1798679029662.jpg",
+  "bannerImage": "/src/assets/images/omni_desk_edition_1798721525466.jpg",
+  "previewImage": "/src/assets/images/omni_desk_edition_1798721525466.jpg",
   "header": {
     "status": "Operativo"
   },
@@ -34,6 +34,15 @@
     {
       "name": "Inteligencia Artificial",
       "items": [
+        {
+          "name": "Gemini Chat",
+          "desc": "Genera respuestas inteligentes en tiempo real con Google Gemini (modelo gemini-helium).",
+          "path": "/ai/gemini?text=",
+          "status": "ready",
+          "params": {
+            "text": "Pregunta o mensaje para Google Gemini"
+          }
+        },
         {
           "name": "LuminAI Chat",
           "desc": "Genera respuestas conversacionales inteligentes mediante el endpoint de LuminAI.",

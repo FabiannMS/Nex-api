@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentación — OmniAPI</title>
-  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/omni.css" />
   <link rel="stylesheet" href="/assets/docs.css" />
   <script src="/assets/theme.js"></script>
@@ -29,17 +29,9 @@
         </a>
       </div>
 
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="/" class="nav-link">Inicio</a>
-        <a href="/docs" class="nav-link active">Documentación</a>
-        <a href="/support" class="nav-link hide-mobile">Soporte</a>
-      </nav>
-
       <div class="topbar-actions" id="docsHeaderActions">
-        <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="cmd-trigger-label">Buscar</span>
-          <kbd class="cmd-kbd">Ctrl K</kbd>
+        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)" title="Buscar (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button type="button" class="icon-btn" id="historyBtn" aria-label="Ver historial de pruebas" title="Historial de pruebas">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
@@ -99,12 +91,67 @@
 
       <div class="auth-callout" id="authCallout">
         <span id="authCalloutText" class="muted">Cargando estado de autenticación...</span>
-        <a href="/login" id="authCalloutBtn" class="btn btn-secondary btn-sm">Ir al perfil</a>
+        <a href="/login" id="authCalloutBtn" class="btn btn-secondary btn-sm">Acceder</a>
       </div>
 
       <div id="docsContent">
         <div class="empty-state"><p>Cargando catálogo de endpoints...</p></div>
       </div>
+
+      <!-- Live Clock, Uptime & Category Usage Summary below all categories -->
+      <section id="docsActivitySection" class="reveal" style="margin-top: 44px;" aria-label="Actividad y uso de la API">
+        <div class="activity-panel">
+          <div class="activity-panel-head">
+            <div>
+              <p class="section-eyebrow" style="margin-bottom:4px;">Actividad en vivo</p>
+              <h3>Hora, tiempo activo y usos</h3>
+              <p>Resumen real de solicitudes por categoría y tiempos de respuesta.</p>
+            </div>
+            <div class="activity-clock-readout" aria-label="Hora y fecha actual">
+              <span class="activity-clock-time" id="docsClockTime">--:--:--</span>
+              <span class="activity-clock-date" id="docsClockDate">Cargando fecha...</span>
+            </div>
+          </div>
+
+          <div class="activity-metrics-row">
+            <div class="activity-tile">
+              <span class="activity-tile-label">Tiempo activo</span>
+              <span class="activity-tile-val accent" id="docsUptime">00h 00m 00s</span>
+              <span class="activity-tile-sub">Horas · min · seg</span>
+            </div>
+            <div class="activity-tile">
+              <span class="activity-tile-label">Usos totales</span>
+              <span class="activity-tile-val" id="docsUsesTotal">0</span>
+              <span class="activity-tile-sub">Desde el inicio</span>
+            </div>
+            <div class="activity-tile">
+              <span class="activity-tile-label">Última hora</span>
+              <span class="activity-tile-val" id="docsUsesHour">0</span>
+              <span class="activity-tile-sub" id="docsUsesToday">0 hoy</span>
+            </div>
+            <div class="activity-tile">
+              <span class="activity-tile-label">Tasa de éxito</span>
+              <span class="activity-tile-val" id="docsSuccessRate">—</span>
+              <span class="activity-tile-sub" id="docsLastReq">Sin solicitudes aún</span>
+            </div>
+            <div class="activity-tile">
+              <span class="activity-tile-label">Latencia media</span>
+              <span class="activity-tile-val" id="docsAvgLatency">—</span>
+              <span class="activity-tile-sub">Respuesta promedio</span>
+            </div>
+          </div>
+
+          <div class="activity-bars-wrap">
+            <div class="activity-bars-title">
+              <span>Usos por categoría</span>
+              <span class="mono muted" id="docsStatsSync" style="font-size:0.74rem;font-weight:400;">—</span>
+            </div>
+            <div class="activity-bars-list" id="docsCategoryBars">
+              <p class="muted" style="font-size:0.86rem;">Cargando estadísticas...</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Soporte — OmniAPI</title>
   <meta name="description" content="Centro de soporte, contacto directo y preguntas frecuentes de OmniAPI." />
-  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/omni.css" />
   <script src="/assets/theme.js"></script>
   <script src="/assets/omni-menus.js"></script>
@@ -24,17 +24,9 @@
         <span>OmniAPI</span>
       </a>
 
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="/" class="nav-link">Inicio</a>
-        <a href="/docs" class="nav-link">Documentación</a>
-        <a href="/support" class="nav-link active">Soporte</a>
-      </nav>
-
       <div class="topbar-actions" id="supportHeaderActions">
-        <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="cmd-trigger-label">Buscar</span>
-          <kbd class="cmd-kbd">Ctrl K</kbd>
+        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)" title="Buscar (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
         <a href="/login" id="supportAuthCta" class="btn btn-primary btn-sm">Acceder</a>
@@ -58,8 +50,8 @@
 
         <div class="support-hero-media hero-enter hero-enter-delay-2">
           <img
-            src="/src/assets/images/omni_api_support_1798679030405.jpg"
-            alt="Espacio de soporte y atención de OmniAPI"
+            src="/src/assets/images/omni_support_pavilion_1798721527142.jpg"
+            alt="Sala de soporte oficial de OmniAPI en tonos madera y azul cobalto"
             referrerpolicy="no-referrer"
             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
           />
@@ -80,7 +72,7 @@
         </div>
 
         <div class="contact-grid">
-          <a href="mailto:fedezyljx@gmail.com" class="contact-card" aria-label="Enviar correo electrónico a soporte de OmniAPI">
+          <article class="contact-card spot-surface">
             <div class="contact-card-head">
               <span class="contact-card-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -90,13 +82,16 @@
                 <p>Ideal para consultas técnicas, solicitudes de acceso y reportes detallados.</p>
               </div>
             </div>
-            <div class="contact-card-foot">
-              <span>Enviar correo</span>
-              <span aria-hidden="true">→</span>
+            <div class="contact-detail-box">
+              <span class="contact-detail-value" id="supportEmailValue">fedezyljx@gmail.com</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="copySupportEmailBtn">Copiar</button>
             </div>
-          </a>
+            <div class="contact-card-actions">
+              <a href="mailto:fedezyljx@gmail.com" class="btn btn-accent btn-sm">Enviar correo</a>
+            </div>
+          </article>
 
-          <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-card whatsapp" aria-label="Abrir chat de WhatsApp con soporte de OmniAPI">
+          <article class="contact-card whatsapp spot-surface">
             <div class="contact-card-head">
               <span class="contact-card-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
@@ -106,11 +101,14 @@
                 <p>Atención rápida y directa por mensajería para dudas sobre tu cuenta o API.</p>
               </div>
             </div>
-            <div class="contact-card-foot">
-              <span>Abrir chat</span>
-              <span aria-hidden="true">→</span>
+            <div class="contact-detail-box">
+              <span class="contact-detail-value" id="supportWaValue">+54 6242-4280</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="copySupportWaBtn">Copiar</button>
             </div>
-          </a>
+            <div class="contact-card-actions">
+              <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Abrir chat</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -209,6 +207,13 @@
           actions.appendChild(chip)
         })
         .catch(() => {})
+
+      document.getElementById("copySupportEmailBtn")?.addEventListener("click", () => {
+        window.OmniUI.copy("fedezyljx@gmail.com", "Correo copiado")
+      })
+      document.getElementById("copySupportWaBtn")?.addEventListener("click", () => {
+        window.OmniUI.copy("+54 6242-4280", "Número de WhatsApp copiado")
+      })
     })()
   </script>
 </body>

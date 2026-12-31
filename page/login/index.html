@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Acceso — OmniAPI</title>
-  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/omni.css" />
   <script src="/assets/theme.js"></script>
+  <script src="/assets/omni-menus.js"></script>
   <style>
     .auth-shell {
       min-height: 100vh;
@@ -17,8 +18,11 @@
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(ellipse 75% 48% at 50% -12%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%),
+        radial-gradient(ellipse 68% 48% at 22% -8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 64%),
+        radial-gradient(ellipse 52% 40% at 86% 108%, color-mix(in srgb, var(--signal) 15%, transparent), transparent 62%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px),
         var(--bg);
+      background-size: auto, auto, 26px 26px, auto;
     }
 
     .auth-header {
@@ -41,16 +45,33 @@
     }
 
     .auth-card {
+      position: relative;
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       display: grid;
       grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border-strong));
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: var(--shadow-md);
-      animation: omniCardRise 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 32px 76px -22px rgba(6, 14, 34, 0.42);
+      animation: omniCardRise 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 3;
+      background: linear-gradient(90deg, var(--accent) 0%, #60a5fa 56%, var(--signal) 100%);
+      pointer-events: none;
     }
 
     .auth-media {
@@ -71,20 +92,20 @@
     .auth-media-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10, 13, 15, 0.14) 0%, rgba(10, 13, 15, 0.42) 60%, rgba(10, 13, 15, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(6, 12, 28, 0.22) 0%, rgba(6, 12, 28, 0.56) 48%, rgba(4, 8, 20, 0.94) 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 34px 32px;
+      padding: 36px 32px;
       color: #f1f4f6;
-      gap: 8px;
+      gap: 10px;
     }
 
     .auth-media-scrim h2 {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 1.14;
       color: #ffffff;
       text-wrap: balance;
     }
@@ -94,6 +115,59 @@
       color: rgba(241, 244, 246, 0.82);
       line-height: 1.55;
       max-width: 34ch;
+    }
+
+    .auth-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 179, 255, 0.22);
+    }
+
+    .auth-highlight-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: rgba(235, 242, 255, 0.92);
+    }
+
+    .auth-highlight-item svg {
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .auth-pwd-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .auth-pwd-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .auth-pwd-bars span {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      transition: background-color 200ms ease;
+    }
+
+    .auth-pwd-bars span.lvl-1 { background: var(--danger); }
+    .auth-pwd-bars span.lvl-2 { background: var(--warning); }
+    .auth-pwd-bars span.lvl-3 { background: var(--accent); }
+    .auth-pwd-bars span.lvl-4 { background: var(--success); }
+
+    .auth-pwd-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
     }
 
     .auth-form-pane {
@@ -352,14 +426,28 @@
       <div class="auth-card">
         <div class="auth-media" aria-hidden="true">
           <img
-            src="/src/assets/images/omni_api_auth_1798679030663.jpg"
-            alt="Identidad arquitectónica de OmniAPI"
+            src="/src/assets/images/omni_sapphire_auth_1798714573505.jpg"
+            alt="Columnas arquitectónicas de cristal zafiro y luz ámbar de OmniAPI"
             referrerpolicy="no-referrer"
             onerror="this.style.display='none';"
           />
           <div class="auth-media-scrim">
-            <h2>One API. Infinite Possibilities.</h2>
+            <h2>Acceso unificado a tu plataforma REST</h2>
             <p>Gestiona tu clave personal, explora la documentación y realiza pruebas en vivo desde una sola cuenta.</p>
+            <div class="auth-highlights">
+              <div class="auth-highlight-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Sesiones cifradas y API key personal</span>
+              </div>
+              <div class="auth-highlight-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Probador interactivo con cURL, JS y Python</span>
+              </div>
+              <div class="auth-highlight-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Métricas de latencia y estado en tiempo real</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -477,6 +565,12 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
+            <div class="auth-pwd-meter" id="regPwdMeter">
+              <div class="auth-pwd-bars" id="regPwdBars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span class="auth-pwd-hint" id="regPwdHint">Mínimo 6 caracteres</span>
+            </div>
           </div>
 
           <div class="field">
@@ -574,6 +668,26 @@
           btn.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña")
         })
       })
+
+      const regPwdInput = document.getElementById("regPassword")
+      const regPwdBars = document.getElementById("regPwdBars")
+      const regPwdHint = document.getElementById("regPwdHint")
+      if (regPwdInput && regPwdBars && regPwdHint) {
+        const labels = ["Mínimo 6 caracteres", "Débil", "Media", "Buena", "Fuerte"]
+        regPwdInput.addEventListener("input", () => {
+          const val = regPwdInput.value
+          let score = 0
+          if (val.length >= 6) score++
+          if (val.length >= 10) score++
+          if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++
+          if (/\d/.test(val) || /[^a-zA-Z0-9]/.test(val)) score++
+          score = val ? Math.min(4, score) : 0
+          regPwdHint.textContent = labels[score]
+          regPwdBars.querySelectorAll("span").forEach((bar, i) => {
+            bar.className = i < score ? `lvl-${score}` : ""
+          })
+        })
+      }
 
       loginForm.addEventListener("submit", async (e) => {
         e.preventDefault()

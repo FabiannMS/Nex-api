@@ -1,31 +1,121 @@
 (function () {
   const THEME_KEY = "omni_theme"
+  const mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null
 
-  function applyTheme(theme) {
-    const isDark = theme === "dark"
+  function resolveIsDark(pref) {
+    if (pref === "dark") return true
+    if (pref === "light") return false
+    return mqDark ? mqDark.matches : false
+  }
+
+  function iconSvg(mode) {
+    if (mode === "system") {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'
+    }
+    if (mode === "light") {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+    }
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+  }
+
+  function applyTheme(pref) {
+    const mode = pref === "light" || pref === "dark" || pref === "system" ? pref : "dark"
+    const isDark = resolveIsDark(mode)
     document.documentElement.classList.toggle("dark", isDark)
+    document.documentElement.dataset.themePref = mode
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro")
-      btn.innerHTML = isDark
-        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+      btn.setAttribute("aria-label", `Tema: ${mode === "system" ? "Sistema" : mode === "light" ? "Claro" : "Oscuro"}`)
+      btn.innerHTML = iconSvg(isDark ? "light" : "dark")
+    })
+    document.querySelectorAll("[data-theme-opt], [data-drawer-theme]").forEach((opt) => {
+      const val = opt.dataset.themeOpt || opt.dataset.drawerTheme
+      opt.classList.toggle("active", val === mode)
+    })
+    document.querySelectorAll("[data-set-theme]").forEach((opt) => {
+      opt.classList.toggle("active", (opt.dataset.setTheme === "dark") === isDark)
     })
   }
 
-  const saved = localStorage.getItem(THEME_KEY)
-  const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-  applyTheme(initial)
+  window.OmniTheme = {
+    get() {
+      return localStorage.getItem(THEME_KEY) || "system"
+    },
+    set(mode) {
+      const safe = mode === "light" || mode === "dark" || mode === "system" ? mode : "system"
+      localStorage.setItem(THEME_KEY, safe)
+      applyTheme(safe)
+    },
+  }
+
+  const saved = localStorage.getItem(THEME_KEY) || "system"
+  applyTheme(saved)
+
+  if (mqDark && mqDark.addEventListener) {
+    mqDark.addEventListener("change", () => {
+      if ((localStorage.getItem(THEME_KEY) || "system") === "system") {
+        applyTheme("system")
+      }
+    })
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
-    applyTheme(document.documentElement.classList.contains("dark") ? "dark" : "light")
+    const currentPref = localStorage.getItem(THEME_KEY) || "system"
+    applyTheme(currentPref)
+
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = document.documentElement.classList.contains("dark") ? "light" : "dark"
-        btn.classList.remove("theme-spin")
-        void btn.offsetWidth
-        btn.classList.add("theme-spin")
-        localStorage.setItem(THEME_KEY, next)
-        applyTheme(next)
+      if (btn.closest(".theme-menu-wrap")) return
+      const wrap = document.createElement("div")
+      wrap.className = "theme-menu-wrap"
+      btn.parentNode.insertBefore(wrap, btn)
+      wrap.appendChild(btn)
+      btn.setAttribute("aria-haspopup", "menu")
+      btn.setAttribute("aria-expanded", "false")
+
+      const pop = document.createElement("div")
+      pop.className = "theme-menu-pop"
+      pop.setAttribute("role", "menu")
+      const opts = [
+        { mode: "system", label: "Sistema" },
+        { mode: "light", label: "Claro" },
+        { mode: "dark", label: "Oscuro" },
+      ]
+      opts.forEach((o) => {
+        const item = document.createElement("button")
+        item.type = "button"
+        item.className = `theme-menu-opt${currentPref === o.mode ? " active" : ""}`
+        item.dataset.themeOpt = o.mode
+        item.setAttribute("role", "menuitem")
+        item.innerHTML = `${iconSvg(o.mode)}<span>${o.label}</span>`
+        item.addEventListener("click", (e) => {
+          e.stopPropagation()
+          localStorage.setItem(THEME_KEY, o.mode)
+          btn.classList.remove("theme-spin")
+          void btn.offsetWidth
+          btn.classList.add("theme-spin")
+          applyTheme(o.mode)
+          wrap.classList.remove("open")
+          btn.setAttribute("aria-expanded", "false")
+        })
+        pop.appendChild(item)
+      })
+      wrap.appendChild(pop)
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation()
+        const isOpen = wrap.classList.toggle("open")
+        btn.setAttribute("aria-expanded", String(isOpen))
+      })
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          wrap.classList.remove("open")
+          btn.setAttribute("aria-expanded", "false")
+        }
+      })
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          wrap.classList.remove("open")
+          btn.setAttribute("aria-expanded", "false")
+        }
       })
     })
 
