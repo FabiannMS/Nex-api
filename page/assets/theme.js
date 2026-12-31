@@ -32,7 +32,7 @@
       opt.classList.toggle("active", val === mode)
     })
     document.querySelectorAll("[data-set-theme]").forEach((opt) => {
-      opt.classList.toggle("active", (opt.dataset.setTheme === "dark") === isDark)
+      opt.classList.toggle("active", opt.dataset.setTheme === mode)
     })
   }
 

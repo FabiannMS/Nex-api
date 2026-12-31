@@ -149,10 +149,10 @@ function sendErrorResponse(req, res, statusCode, title, message) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeCode} — ${safeTitle} · Omni API</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/omni.css" />
-  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2309090B'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23FAFAFA'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%2310B981'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css?v=20261231b" />
+  <script src="/assets/theme.js?v=20261231b"></script>
 </head>
 <body class="error-page">
   <main class="error-shell">
@@ -425,7 +425,17 @@ app.use((req, res, next) => {
 })
 
 // Static assets
-app.use("/assets", express.static(path.join(__dirname, "page", "assets"), { maxAge: "1h" }))
+app.use(
+  "/assets",
+  express.static(path.join(__dirname, "page", "assets"), {
+    maxAge: 0,
+    etag: true,
+    lastModified: true,
+    setHeaders: (res) => {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate")
+    },
+  })
+)
 app.use("/src/assets/images", express.static(path.join(__dirname, "src", "assets", "images"), { maxAge: "1d" }))
 
 app.get("/api/preview-image", (req, res) => {
@@ -1170,17 +1180,23 @@ const loadApiRoutes = async () => {
 
 await loadApiRoutes()
 
+function sendHtmlPage(res, filePath) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate")
+  res.setHeader("Pragma", "no-cache")
+  return res.sendFile(filePath)
+}
+
 // Page routes
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "page", "index.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "index.html"))
 })
 
 app.get("/docs", (req, res) => {
-  res.sendFile(path.join(__dirname, "page", "docs", "index.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "docs", "index.html"))
 })
 
 app.get("/support", (req, res) => {
-  res.sendFile(path.join(__dirname, "page", "support.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "support.html"))
 })
 
 app.get("/login", (req, res) => {
@@ -1188,7 +1204,7 @@ app.get("/login", (req, res) => {
   if (session) {
     return res.redirect(session.role === "admin" ? "/admin" : "/profile")
   }
-  res.sendFile(path.join(__dirname, "page", "login", "index.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "login", "index.html"))
 })
 
 app.get("/profile", (req, res) => {
@@ -1196,7 +1212,7 @@ app.get("/profile", (req, res) => {
   if (!session) {
     return res.redirect("/login")
   }
-  res.sendFile(path.join(__dirname, "page", "profile", "index.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "profile", "index.html"))
 })
 
 app.get("/admin", (req, res) => {
@@ -1207,7 +1223,7 @@ app.get("/admin", (req, res) => {
   if (session.role !== "admin") {
     return res.redirect("/profile")
   }
-  res.sendFile(path.join(__dirname, "page", "admin", "index.html"))
+  sendHtmlPage(res, path.join(__dirname, "page", "admin", "index.html"))
 })
 
 // 404 fallback

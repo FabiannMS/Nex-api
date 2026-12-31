@@ -639,7 +639,7 @@ tbody tr:hover {
   flex: 1;
   min-width: 4px;
   border-radius: 4px 4px 0 0;
-  background: linear-gradient(180deg, #60a5fa, var(--accent));
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
   transition: height 420ms var(--ease-spring), transform 180ms var(--ease-spring), opacity 160ms ease;
   cursor: default;
 }

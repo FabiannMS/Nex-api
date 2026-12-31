@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Acceso — OmniAPI</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%23070D1A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F1F5FF'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%234F8DFF'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2309090B'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23FAFAFA'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%2310B981'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/omni.css" />
-  <script src="/assets/theme.js"></script>
-  <script src="/assets/omni-menus.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css?v=20261231b" />
+  <script src="/assets/theme.js?v=20261231b"></script>
+  <script src="/assets/omni-menus.js?v=20261231b"></script>
   <style>
     .auth-shell {
       min-height: 100vh;
@@ -18,11 +18,11 @@
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(ellipse 68% 48% at 22% -8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 64%),
-        radial-gradient(ellipse 52% 40% at 86% 108%, color-mix(in srgb, var(--signal) 15%, transparent), transparent 62%),
-        radial-gradient(var(--grid-dot) 1px, transparent 1px),
+        radial-gradient(ellipse 64% 46% at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 64%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
         var(--bg);
-      background-size: auto, auto, 26px 26px, auto;
+      background-size: auto, 48px 48px, 48px 48px, auto;
     }
 
     .auth-header {
@@ -47,19 +47,15 @@
     .auth-card {
       position: relative;
       width: 100%;
-      max-width: 960px;
+      max-width: 940px;
       display: grid;
-      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border-strong));
-      border-radius: 24px;
+      grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 32px 76px -22px rgba(6, 14, 34, 0.42);
-      animation: omniCardRise 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.65);
+      animation: omniCardRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .auth-card::before {
@@ -68,17 +64,18 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 2.5px;
+      height: 2px;
       z-index: 3;
-      background: linear-gradient(90deg, var(--accent) 0%, #60a5fa 56%, var(--signal) 100%);
+      background: var(--accent);
       pointer-events: none;
     }
 
     .auth-media {
       position: relative;
       min-height: 540px;
-      background: #0b1014;
+      background: #09090b;
       overflow: hidden;
+      border-right: 1px solid var(--border);
     }
 
     .auth-media img {
@@ -87,32 +84,36 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      filter: grayscale(0.68) contrast(1.08) brightness(0.84);
     }
 
     .auth-media-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(6, 12, 28, 0.22) 0%, rgba(6, 12, 28, 0.56) 48%, rgba(4, 8, 20, 0.94) 100%);
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 15%, rgba(16, 185, 129, 0.16), transparent 60%),
+        linear-gradient(180deg, rgba(9, 9, 11, 0.28) 0%, rgba(9, 9, 11, 0.62) 48%, rgba(9, 9, 11, 0.95) 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 36px 32px;
-      color: #f1f4f6;
+      color: #fafafa;
       gap: 10px;
     }
 
     .auth-media-scrim h2 {
-      font-size: 1.6rem;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.14;
+      line-height: 1.12;
       color: #ffffff;
       text-wrap: balance;
     }
 
     .auth-media-scrim p {
       font-size: 0.9rem;
-      color: rgba(241, 244, 246, 0.82);
+      color: rgba(244, 244, 245, 0.8);
       line-height: 1.55;
       max-width: 34ch;
     }
@@ -120,10 +121,10 @@
     .auth-highlights {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       margin-top: 14px;
       padding-top: 18px;
-      border-top: 1px solid rgba(148, 179, 255, 0.22);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .auth-highlight-item {
@@ -131,12 +132,12 @@
       align-items: center;
       gap: 10px;
       font-size: 0.84rem;
-      font-weight: 600;
-      color: rgba(235, 242, 255, 0.92);
+      font-weight: 500;
+      color: rgba(244, 244, 245, 0.92);
     }
 
     .auth-highlight-item svg {
-      color: #93c5fd;
+      color: #34d399;
       flex-shrink: 0;
     }
 
@@ -198,29 +199,30 @@
     }
 
     .auth-logo-frame {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
       background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
     }
 
     .auth-logo-frame:hover {
-      transform: translateY(-2px) rotate(-4deg);
+      transform: translateY(-2px);
       border-color: var(--accent);
     }
 
     .auth-logo-frame svg {
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
     }
 
     .auth-brand-head h1 {
-      font-size: 1.65rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
       font-weight: 700;
       letter-spacing: -0.03em;
     }
@@ -233,23 +235,20 @@
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 4px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 11px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 22px;
+      gap: 4px;
     }
 
     .auth-tab {
+      position: relative;
       border: none;
       background: transparent;
       color: var(--muted);
       font-size: 0.86rem;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 8px;
-      transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+      font-weight: 500;
+      padding: 11px 12px;
+      transition: color 160ms ease;
     }
 
     .auth-tab:hover {
@@ -257,9 +256,18 @@
     }
 
     .auth-tab.active {
-      background: var(--surface);
       color: var(--ink);
-      box-shadow: var(--shadow-xs);
+      font-weight: 600;
+    }
+
+    .auth-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
     }
 
     .auth-form {
@@ -406,7 +414,7 @@
       }
 
       .auth-card {
-        border-radius: 18px;
+        border-radius: 12px;
       }
 
       .auth-form-pane {
@@ -427,7 +435,7 @@
         <div class="auth-media" aria-hidden="true">
           <img
             src="/src/assets/images/omni_sapphire_auth_1798714573505.jpg"
-            alt="Columnas arquitectónicas de cristal zafiro y luz ámbar de OmniAPI"
+            alt="Arquitectura monocromática de OmniAPI"
             referrerpolicy="no-referrer"
             onerror="this.style.display='none';"
           />
