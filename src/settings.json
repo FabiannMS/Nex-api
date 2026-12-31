@@ -1,140 +1,188 @@
 {
-  "name": "Shadow'S demo",
-  "version": "v7.1.0",
-  "description": "Simple and easy to use API documentations.",
+  "name": "OmniAPI",
+  "slogan": "One API. Infinite Possibilities.",
+  "version": "1.0.0",
+  "description": "One API. Infinite Possibilities. Plataforma REST API unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key.",
   "maintenance": {
     "enabled": false,
-    "message": ""
+    "message": "OmniAPI se encuentra en mantenimiento programado. Volvemos pronto."
   },
-  "bannerImage": "/src/images/banner.jpg",
-  "previewImage": "/src/images/preview.png",
+  "bannerImage": "/src/assets/images/omni_api_banner_1798679029662.jpg",
+  "previewImage": "/src/assets/images/omni_api_banner_1798679029662.jpg",
   "header": {
-    "status": "Online"
+    "status": "Operativo"
   },
   "apiSettings": {
-    "creator": "Shadow'S demo",
+    "creator": "Veyrion",
     "requireApikey": false,
     "apikey": {
       "demo": {
         "rateLimit": "5000/day",
-        "enabled": true
+        "enabled": true,
+        "category": "free",
+        "name": "Clave Demo"
       },
-      "admin": {
-        "rateLimit": "unlimited",
-        "enabled": true
-      },
-      "Raol": {
+      "omni-key": {
         "rateLimit": "unlimited",
         "enabled": true,
-        "category": "premium",
-        "name": "Raol"
+        "category": "admin",
+        "name": "Veyrion"
       }
     }
   },
   "categories": [
     {
-      "name": "Artificial Intelligence",
+      "name": "Inteligencia Artificial",
       "items": [
         {
-          "name": "LuminAI",
-          "desc": "Advanced AI assistant powered by LuminAI for intelligent conversations",
+          "name": "LuminAI Chat",
+          "desc": "Genera respuestas conversacionales inteligentes mediante el endpoint de LuminAI.",
           "path": "/ai/luminai?text=",
           "status": "ready",
           "params": {
-            "text": "Text message for the AI to respond to"
+            "text": "Mensaje o consulta para procesar"
           }
         }
       ]
     },
     {
-      "name": "Random Images",
+      "name": "Descargas",
+      "items": [
+        {
+          "name": "YouTube Community",
+          "desc": "Obtiene publicaciones e imágenes de la pestaña Comunidad de YouTube.",
+          "path": "/downloader/youtube?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL del canal o publicación de YouTube"
+          }
+        },
+        {
+          "name": "TikTok Downloader",
+          "desc": "Extrae videos en HD, fotos o slideshows de TikTok sin marca de agua.",
+          "path": "/downloader/tiktok?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL pública del video de TikTok"
+          }
+        },
+        {
+          "name": "Spotify Downloader",
+          "desc": "Consulta metadatos y enlaces de descarga MP3 para pistas de Spotify.",
+          "path": "/downloader/spotify?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL de canción o álbum en Spotify"
+          }
+        },
+        {
+          "name": "Facebook Downloader",
+          "desc": "Extrae enlaces de descarga en calidad HD, SD o audio de Facebook.",
+          "path": "/downloader/facebook?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL del video o reel de Facebook"
+          }
+        },
+        {
+          "name": "Instagram Downloader",
+          "desc": "Extrae medios públicos desde enlaces de publicaciones o reels de Instagram.",
+          "path": "/downloader/instagram?url=",
+          "status": "update",
+          "params": {
+            "url": "URL del post o reel de Instagram"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anime",
+      "items": [
+        {
+          "name": "Anichin Últimos",
+          "desc": "Lista los lanzamientos más recientes disponibles en Anichin.",
+          "path": "/anime/anichin-latest",
+          "status": "ready"
+        },
+        {
+          "name": "Anichin Populares",
+          "desc": "Devuelve las series más populares con metadatos principales.",
+          "path": "/anime/anichin-popular",
+          "status": "ready"
+        },
+        {
+          "name": "Anichin Buscar",
+          "desc": "Busca series de anime por palabra clave.",
+          "path": "/anime/anichin-search?query=",
+          "status": "ready",
+          "params": {
+            "query": "Término de búsqueda"
+          }
+        },
+        {
+          "name": "Anichin Detalle",
+          "desc": "Obtiene información detallada y lista de episodios desde una URL.",
+          "path": "/anime/anichin-detail?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL de la serie en Anichin"
+          }
+        },
+        {
+          "name": "Anichin Episodio",
+          "desc": "Extrae servidores de reproducción y detalles de un episodio.",
+          "path": "/anime/anichin-episode?url=",
+          "status": "ready",
+          "params": {
+            "url": "URL del episodio en Anichin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generadores",
+      "items": [
+        {
+          "name": "BRAT Imagen",
+          "desc": "Genera imágenes tipográficas estilo BRAT personalizando colores y fondo.",
+          "path": "/maker/brat?text=Hola mundo",
+          "status": "ready",
+          "params": {
+            "text": "Texto que aparecerá en la imagen"
+          }
+        },
+        {
+          "name": "BRAT Video",
+          "desc": "Genera videos animados estilo BRAT listos para previsualizar y descargar.",
+          "path": "/maker/bratvid?text=Hola mundo",
+          "status": "ready",
+          "params": {
+            "text": "Texto animado para el video"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Imágenes Aleatorias",
       "items": [
         {
           "name": "Blue Archive",
-          "desc": "Get random high-quality Blue Archive character images",
+          "desc": "Devuelve una imagen aleatoria en alta resolución de la colección Blue Archive.",
           "path": "/random/ba",
           "status": "ready"
         }
       ]
     },
     {
-      "name": "Image Makers",
+      "name": "Search",
       "items": [
         {
-          "name": "BRAT Generator",
-          "desc": "Generate BRAT-style text images with customizable colors and backgrounds",
-          "path": "/maker/brat?text=Hello World",
+          "name": "Pinterest Search",
+          "desc": "Busca pines e imágenes en Pinterest mediante SearchApi.io.",
+          "path": "/search/pinterest?q=",
           "status": "ready",
           "params": {
-            "text": "Text to be inserted into the BRAT image (required)"
-          }
-        },
-        {
-          "name": "BRAT Video Generator",
-          "desc": "Generate animated BRAT-style text videos with customizable colors and backgrounds",
-          "path": "/maker/bratvid?text=Hello World",
-          "status": "ready",
-          "params": {
-            "text": "Text to be inserted into the BRAT video (required)"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Download",
-      "items": [
-        {
-          "name": "YouTube MP3",
-          "desc": "Download audio in MP3 format from YouTube",
-          "path": "/download/ytmp3?url=",
-          "status": "ready",
-          "params": {
-            "url": "YouTube video URL"
-          }
-        },
-        {
-          "name": "YouTube MP4",
-          "desc": "Download video in MP4 format from YouTube",
-          "path": "/download/ytmp4?url=",
-          "status": "ready",
-          "params": {
-            "url": "YouTube video URL"
-          }
-        },
-        {
-          "name": "Facebook Downloader",
-          "desc": "Download videos or reels from Facebook",
-          "path": "/download/facebook?url=",
-          "status": "ready",
-          "params": {
-            "url": "Facebook video URL"
-          }
-        },
-        {
-          "name": "Instagram Downloader",
-          "desc": "Download posts, reels, or stories from Instagram",
-          "path": "/download/instagram?url=",
-          "status": "ready",
-          "params": {
-            "url": "Instagram post or reel URL"
-          }
-        },
-        {
-          "name": "TikTok Downloader",
-          "desc": "Download TikTok videos without watermark",
-          "path": "/download/tiktok?url=",
-          "status": "ready",
-          "params": {
-            "url": "TikTok video URL"
-          }
-        },
-        {
-          "name": "Spotify Downloader",
-          "desc": "Download songs or playlists from Spotify",
-          "path": "/download/spotify?url=",
-          "status": "ready",
-          "params": {
-            "url": "Spotify track or playlist URL"
+            "q": "Término de búsqueda en Pinterest"
           }
         }
       ]
@@ -142,12 +190,20 @@
   ],
   "apiKeys": [
     {
-      "key": "Raol",
-      "name": "Raol",
-      "category": "premium",
+      "key": "omni-key",
+      "name": "Veyrion",
+      "category": "admin",
       "ratelimit": "unlimited",
       "active": true,
-      "createdAt": "2025-10-05T04:45:58.171Z"
+      "createdAt": "2026-12-30T23:26:00.531Z"
+    },
+    {
+      "key": "demo",
+      "name": "Clave Demo",
+      "category": "free",
+      "ratelimit": "5000/day",
+      "active": true,
+      "createdAt": "2026-12-30T00:00:00.000Z"
     }
   ]
 }

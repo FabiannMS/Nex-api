@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — OmniAPI</title>
+  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css" />
+  <link rel="stylesheet" href="/assets/admin.css" />
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/omni-menus.js"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Menú de administración">
+      <div class="admin-brand">
+        <a href="/" class="brand-link">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path class="brand-mark-ink" d="M16 3C8.82 3 3 8.82 3 16s5.82 13 13 13c4.64 0 8.71-2.43 11.01-6.09l-4.58-2.65A7.72 7.72 0 0 1 16 23.7c-4.25 0-7.7-3.45-7.7-7.7S11.75 8.3 16 8.3c2.88 0 5.39 1.58 6.72 3.92l4.58-2.65C25.03 5.65 20.82 3 16 3Z"/>
+            <rect class="brand-mark-accent" x="19" y="13.2" width="10" height="5.6" rx="2.8"/>
+          </svg>
+          <span>Omni API</span>
+        </a>
+      </div>
+
+      <nav class="admin-nav">
+        <button type="button" class="admin-nav-btn active" data-view="resumen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Resumen
+        </button>
+        <button type="button" class="admin-nav-btn" data-view="categorias">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          Categorías
+        </button>
+        <button type="button" class="admin-nav-btn" data-view="endpoints">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+          Endpoints
+        </button>
+        <button type="button" class="admin-nav-btn" data-view="keys">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+          API Keys
+        </button>
+        <button type="button" class="admin-nav-btn" data-view="avisos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          Avisos
+        </button>
+        <button type="button" class="admin-nav-btn" data-view="configuracion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Configuración
+        </button>
+      </nav>
+
+      <div class="admin-user-box">
+        <a href="/profile" class="admin-user-link" title="Ir a mi perfil">
+          <span class="admin-user-avatar" id="adminUserAvatar" aria-hidden="true">V</span>
+          <div class="admin-user-meta">
+            <strong id="adminUserName">Veyrion</strong>
+            <span id="adminUserEmail">Administrador</span>
+          </div>
+        </a>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm" style="width:100%;">
+          Cerrar sesión
+        </button>
+        <div class="footer-contacts" style="justify-content:center;" aria-label="Canales de contacto">
+          <a href="mailto:fedezyljx@gmail.com" class="contact-icon-btn" aria-label="Contactar por correo electrónico" title="Correo electrónico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+          <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-icon-btn whatsapp" aria-label="Contactar por WhatsApp" title="WhatsApp">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          </a>
+        </div>
+        <p class="admin-sidebar-copy">&copy; 2026 - 2027 Veyrion &amp; Omni API.</p>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="icon-btn admin-mobile-btn" id="adminMobileBtn" aria-label="Abrir menú">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="admin-breadcrumb">
+            <span class="muted">Omni API</span>
+            <span class="muted">/</span>
+            <strong id="crumbCurrent">Resumen</strong>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="cmd-trigger-label">Buscar</span>
+            <kbd class="cmd-kbd">Ctrl K</kbd>
+          </button>
+          <a href="/docs" class="btn btn-secondary btn-sm">Ver docs</a>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- RESUMEN -->
+        <section id="view-resumen" class="view-panel active">
+          <div class="panel-head">
+            <div>
+              <h1>Resumen operativo</h1>
+              <p>Métricas reales del servidor, salud de rutas y registro reciente de solicitudes.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-secondary btn-sm" id="autoRefreshBtn" aria-pressed="false">Auto 15s</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportLogsCsvBtn">Exportar CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportLogsJsonBtn">Exportar JSON</button>
+              <button type="button" class="btn btn-accent btn-sm" id="refreshOverviewBtn">Actualizar</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Solicitudes API</span>
+              <span class="kpi-val" id="kpiTotalReq">—</span>
+              <span class="kpi-sub" id="kpiReqSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Endpoints activos</span>
+              <span class="kpi-val" id="kpiEndpoints">—</span>
+              <span class="kpi-sub" id="kpiEndpointsSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">API keys activas</span>
+              <span class="kpi-val" id="kpiKeys">—</span>
+              <span class="kpi-sub" id="kpiKeysSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Tiempo en línea</span>
+              <span class="kpi-val" id="kpiUptime">—</span>
+              <span class="kpi-sub" id="kpiMemSub">—</span>
+            </div>
+          </div>
+
+          <!-- Real Visual Analytics Row -->
+          <div class="charts-grid">
+            <div class="surface-card">
+              <div class="surface-card-head">
+                <h2>Salud del catálogo</h2>
+                <span class="muted mono" style="font-size:0.75rem;" id="healthTotalLabel">—</span>
+              </div>
+              <div class="surface-card-body chart-donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="donut-track" cx="60" cy="60" r="46" />
+                  <circle class="donut-seg ready" id="donutReady" cx="60" cy="60" r="46" />
+                  <circle class="donut-seg update" id="donutUpdate" cx="60" cy="60" r="46" />
+                  <circle class="donut-seg error" id="donutError" cx="60" cy="60" r="46" />
+                </svg>
+                <div class="donut-legend" id="healthLegend"></div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-card-head">
+                <h2>Latencia reciente</h2>
+                <span class="muted mono" style="font-size:0.75rem;" id="latencyAvgLabel">—</span>
+              </div>
+              <div class="surface-card-body">
+                <div class="spark-bars" id="latencySparkBars" aria-label="Latencia en milisegundos de solicitudes recientes"></div>
+                <p class="muted" style="font-size:0.76rem;margin-top:10px;" id="latencyNote">Basado en las últimas llamadas reales registradas en memoria del servidor.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="surface-card">
+              <div class="surface-card-head">
+                <h2>Endpoints más usados</h2>
+              </div>
+              <div class="surface-card-body" id="topEndpointsList">
+                <p class="muted" style="font-size:0.86rem;">Cargando...</p>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-card-head">
+                <h2>Actividad reciente</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ruta</th>
+                      <th>HTTP</th>
+                      <th class="num-col">Tiempo</th>
+                      <th class="num-col">Hora</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentLogsBody">
+                    <tr><td colspan="4" class="muted">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CATEGORÍAS (Resumen visual sin alterar rutas) -->
+        <section id="view-categorias" class="view-panel">
+          <div class="panel-head">
+            <div>
+              <h1>Resumen de categorías</h1>
+              <p>Vista organizada del catálogo real de OmniAPI y disponibilidad por grupo.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="jumpToAllEpsBtn">Ver todos los endpoints</button>
+          </div>
+          <div class="admin-cat-grid" id="adminCategoriesGrid"></div>
+        </section>
+
+        <!-- ENDPOINTS -->
+        <section id="view-endpoints" class="view-panel">
+          <div class="panel-head">
+            <div>
+              <h1>Gestión de endpoints</h1>
+              <p>Cambia la disponibilidad, edita descripciones o agrega nuevas rutas al catálogo público.</p>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" id="openNewEpBtn">Nuevo endpoint</button>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head" style="gap:10px;">
+              <input type="search" id="epSearch" class="input" placeholder="Filtrar por nombre, ruta o categoría..." style="max-width:300px;padding:7px 12px;font-size:0.85rem;" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="epCategoryFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.83rem;">
+                  <option value="all">Todas las categorías</option>
+                </select>
+                <div class="seg-tabs" role="group" aria-label="Filtrar estado">
+                  <button type="button" class="seg-tab active" data-ep-status="all">Todos</button>
+                  <button type="button" class="seg-tab" data-ep-status="ready">Activos</button>
+                  <button type="button" class="seg-tab" data-ep-status="update">Mantenimiento</button>
+                  <button type="button" class="seg-tab" data-ep-status="error">Sin servicio</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Categoría</th>
+                    <th>Estado</th>
+                    <th class="num-col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="endpointsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- API KEYS -->
+        <section id="view-keys" class="view-panel">
+          <div class="panel-head">
+            <div>
+              <h1>API Keys</h1>
+              <p>Controla quién puede consultar los endpoints y define límites por clave.</p>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-body">
+              <div class="toggle-row" style="padding-top:0;padding-bottom:18px;margin-bottom:18px;">
+                <div>
+                  <h3>Exigir API key en los endpoints</h3>
+                  <p>Cuando está activo, todas las llamadas a rutas API deben incluir <span class="mono">?key=CLAVE</span>.</p>
+                </div>
+                <label class="switch" aria-label="Exigir API key">
+                  <input type="checkbox" id="requireKeyToggle" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <form id="createKeyForm" class="form-grid">
+                <div class="field">
+                  <label for="keyName">Nombre identificador</label>
+                  <input id="keyName" type="text" class="input" placeholder="Ej. Cliente móvil" required />
+                </div>
+                <div class="field">
+                  <label for="keyCustom">Clave personalizada (opcional)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input id="keyCustom" type="text" class="input mono" placeholder="Se genera automáticamente si queda vacío" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="genAdminKeyBtn">Sugerir</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="keyCategory">Nivel</label>
+                  <select id="keyCategory" class="select">
+                    <option value="free">Free</option>
+                    <option value="premium">Premium</option>
+                    <option value="vip">VIP</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="keyLimit">Límite</label>
+                  <select id="keyLimit" class="select">
+                    <option value="100/minute">100 / minuto</option>
+                    <option value="500/minute">500 / minuto</option>
+                    <option value="1000/minute">1000 / minuto</option>
+                    <option value="5000/day" selected>5000 / día</option>
+                    <option value="10000/day">10000 / día</option>
+                    <option value="50000/day">50000 / día</option>
+                    <option value="unlimited">Ilimitado</option>
+                  </select>
+                </div>
+                <div class="full">
+                  <button type="submit" class="btn btn-accent btn-sm">Crear API key</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Claves registradas</h2>
+              <input type="search" id="keySearch" class="input" placeholder="Buscar clave o nombre..." style="max-width:260px;padding:7px 12px;font-size:0.84rem;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Clave</th>
+                    <th>Plan · Límite</th>
+                    <th>Estado</th>
+                    <th class="num-col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="keysTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- AVISOS -->
+        <section id="view-avisos" class="view-panel">
+          <div class="panel-head">
+            <div>
+              <h1>Avisos y novedades</h1>
+              <p>Publica mensajes visibles desde el inicio y la campana de avisos en la documentación.</p>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Publicar aviso</h2>
+            </div>
+            <div class="surface-card-body">
+              <form id="createNotifForm" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="field">
+                  <label for="notifTitle">Título</label>
+                  <input id="notifTitle" type="text" class="input" placeholder="Ej. Nuevo endpoint disponible" required />
+                </div>
+                <div class="field">
+                  <label for="notifMessage">Mensaje</label>
+                  <textarea id="notifMessage" class="textarea" placeholder="Describe la actualización o aviso para los usuarios." required></textarea>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-accent btn-sm">Publicar aviso</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Historial de avisos</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Título</th>
+                    <th>Mensaje</th>
+                    <th class="num-col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="notifsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONFIGURACIÓN -->
+        <section id="view-configuracion" class="view-panel">
+          <div class="panel-head">
+            <div>
+              <h1>Configuración general</h1>
+              <p>Personaliza los datos públicos de Omni API, el modo mantenimiento y tu contraseña.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportConfigBtn">Descargar respaldo JSON</button>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Información de la plataforma</h2>
+            </div>
+            <div class="surface-card-body">
+              <form id="settingsForm" class="form-grid">
+                <div class="field">
+                  <label for="cfgName">Nombre</label>
+                  <input id="cfgName" type="text" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="cfgVersion">Versión</label>
+                  <input id="cfgVersion" type="text" class="input mono" required />
+                </div>
+                <div class="field">
+                  <label for="cfgCreator">Autor / Creador</label>
+                  <input id="cfgCreator" type="text" class="input" />
+                </div>
+                <div class="field">
+                  <label for="cfgStatus">Estado visible</label>
+                  <input id="cfgStatus" type="text" class="input" />
+                </div>
+                <div class="field full">
+                  <label for="cfgDesc">Descripción</label>
+                  <textarea id="cfgDesc" class="textarea"></textarea>
+                </div>
+
+                <div class="full toggle-row" style="border-top:1px solid var(--border);margin-top:4px;">
+                  <div>
+                    <h3>Modo mantenimiento</h3>
+                    <p>Bloquea temporalmente el acceso público mientras el administrador sigue operando con normalidad.</p>
+                  </div>
+                  <label class="switch" aria-label="Activar modo mantenimiento">
+                    <input type="checkbox" id="cfgMaintEnabled" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="field full">
+                  <label for="cfgMaintMsg">Mensaje de mantenimiento</label>
+                  <input id="cfgMaintMsg" type="text" class="input" placeholder="Omni API está en mantenimiento programado." />
+                </div>
+
+                <div class="full">
+                  <button type="submit" class="btn btn-accent">Guardar cambios</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Cambiar contraseña de administrador</h2>
+            </div>
+            <div class="surface-card-body">
+              <form id="passwordForm" class="form-grid">
+                <div class="field full">
+                  <label for="pwdCurrent">Contraseña actual</label>
+                  <input id="pwdCurrent" type="password" class="input" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label for="pwdNew">Nueva contraseña</label>
+                  <input id="pwdNew" type="password" class="input" autocomplete="new-password" minlength="6" required />
+                </div>
+                <div class="field">
+                  <label for="pwdConfirm">Confirmar nueva contraseña</label>
+                  <input id="pwdConfirm" type="password" class="input" autocomplete="new-password" minlength="6" required />
+                </div>
+                <div class="full">
+                  <button type="submit" class="btn btn-secondary">Actualizar contraseña</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Endpoint Modal -->
+  <div class="modal-backdrop" id="epModal" role="dialog" aria-modal="true" aria-labelledby="epModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="epModalTitle">Nuevo endpoint</h3>
+        <button type="button" class="icon-btn" id="epModalClose" aria-label="Cerrar">×</button>
+      </div>
+      <form id="epForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="epCategory">Categoría</label>
+            <input id="epCategory" type="text" class="input" placeholder="Ej. Utilidades" required />
+          </div>
+          <div class="field">
+            <label for="epName">Nombre</label>
+            <input id="epName" type="text" class="input" placeholder="Ej. Consulta clima" required />
+          </div>
+          <div class="field">
+            <label for="epPath">Ruta</label>
+            <input id="epPath" type="text" class="input mono" placeholder="/tools/weather?city=" required />
+          </div>
+          <div class="field">
+            <label for="epDesc">Descripción</label>
+            <textarea id="epDesc" class="textarea" placeholder="Qué devuelve este endpoint."></textarea>
+          </div>
+          <div class="field">
+            <label for="epStatus">Estado</label>
+            <select id="epStatus" class="select">
+              <option value="ready">Activo</option>
+              <option value="update">Mantenimiento</option>
+              <option value="error">Sin servicio</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary btn-sm" id="epModalCancel">Cancelar</button>
+          <button type="submit" class="btn btn-accent btn-sm">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box" style="width:min(420px,100%);">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Confirmar acción</h3>
+        <button type="button" class="icon-btn" id="confirmClose" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="muted" style="font-size:0.9rem;">¿Seguro que deseas continuar?</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirmCancel">Cancelar</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmAccept">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/admin.js"></script>
+</body>
+</html>

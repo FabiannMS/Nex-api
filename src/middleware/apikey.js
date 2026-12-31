@@ -77,44 +77,53 @@ function checkRateLimit(apikey) {
 }
 
 export function validateApiKey(req, res, next) {
-  const { apikey } = req.query
+  const apiKey = typeof req.query.apikey === 'string' && req.query.apikey.trim()
+    ? req.query.apikey.trim()
+    : typeof req.query.key === 'string' && req.query.key.trim()
+      ? req.query.key.trim()
+      : ''
 
-  if (!apikey) {
-    const settings = loadSettings()
+  const settings = loadSettings()
+  const creator = settings?.apiSettings?.creator || "Veyrion"
+  const apiName = settings?.name || "OmniAPI"
+
+  if (!apiKey) {
     return res.status(401).json({
       status: false,
-      creator: settings?.apiSettings?.creator || "Shadow'S demo",
-      error: "API key required",
-      message: "Please provide a valid API key in the query parameters"
+      creator,
+      api: apiName,
+      message: "API Key required",
+      result: null,
     })
   }
 
-  const settings = loadSettings()
-  
   if (!settings || !settings.apiSettings || !settings.apiSettings.apikey) {
     return res.status(500).json({
       status: false,
-      creator: settings?.apiSettings?.creator || "Shadow'S demo",
-      error: "Server configuration error",
-      message: "API key validation is not properly configured"
+      creator,
+      api: apiName,
+      message: "API key validation is not properly configured",
+      result: null,
     })
   }
 
-  if (!settings.apiSettings.apikey[apikey]) {
+  if (!settings.apiSettings.apikey[apiKey]) {
     return res.status(403).json({
       status: false,
-      creator: settings?.apiSettings?.creator || "Shadow'S demo",
-      error: "Invalid API key",
-      message: "The provided API key is not valid or does not exist"
+      creator,
+      api: apiName,
+      message: "Invalid API Key",
+      result: null,
     })
   }
 
-  if (!checkRateLimit(apikey)) {
+  if (!checkRateLimit(apiKey)) {
     return res.status(429).json({
       status: false,
-      creator: settings?.apiSettings?.creator || "Shadow'S demo",
-      error: "Rate limit exceeded",
-      message: "You have exceeded the rate limit for this API key"
+      creator,
+      api: apiName,
+      message: "Rate limit exceeded",
+      result: null,
     })
   }
 

@@ -1,19 +1,8 @@
 {
-  "enabled": true,
-  "title": "Sponsored Ads",
-  "subtitle": "Hello, support our project. ❤",
-  "showOnLoad": true,
-  "showInterval": 300000,
-  "sponsors": [
-    {
-      "id": "vgxteam",
-      "name": "Shadow'S demo",
-      "logo": "",
-      "backgroundColor": "#1a1a1a",
-      "textColor": "#ffffff",
-      "bannerImage": "/src/images/banner.jpg",
-      "url": "https://whatsapp.com/channel/0029Vb7GXFc9cDDW4i1gJY1m",
-      "active": true
-    }
-  ]
+  "enabled": false,
+  "title": "Patrocinadores",
+  "subtitle": "Apoya el desarrollo de Omni API.",
+  "showOnLoad": false,
+  "showInterval": 0,
+  "sponsors": []
 }

@@ -1,8 +1,14 @@
-import puppeteer from "puppeteer-extra"
-import StealthPlugin from "puppeteer-extra-plugin-stealth"
 import { createApiKeyMiddleware } from "../../middleware/apikey.js"
 
-puppeteer.use(StealthPlugin())
+let puppeteerInstance = null
+async function getPuppeteer() {
+  if (puppeteerInstance) return puppeteerInstance
+  const { default: puppeteer } = await import("puppeteer-extra")
+  const { default: StealthPlugin } = await import("puppeteer-extra-plugin-stealth")
+  puppeteer.use(StealthPlugin())
+  puppeteerInstance = puppeteer
+  return puppeteerInstance
+}
 
 export default (app) => {
   function transformResponse(apiResponse) {
@@ -32,6 +38,7 @@ export default (app) => {
   }
 
   async function tryFastdl(instagramUrl) {
+    const puppeteer = await getPuppeteer()
     const browser = await puppeteer.launch({
       headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
@@ -87,6 +94,7 @@ export default (app) => {
   }
 
   async function tryIgram(instagramUrl) {
+    const puppeteer = await getPuppeteer()
     const browser = await puppeteer.launch({
       headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],

@@ -1,437 +1,215 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Support and acknowledgments for contributors who helped build Shadow Api'S">
-    <meta name="keywords" content="Support, Contributors, Acknowledgments, Dev-fedexyz API, Thanks">
-    <meta name="author" content="Dev-fedexyz">
-
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://api.vgxteam.xyz/support">
-    <meta property="og:title" content="Support & Contributors - Shadow Api'S">
-    <meta property="og:description" content="Acknowledging the amazing people who helped build and inspire Shadow Api'S">
-    <meta property="og:image" content="https://api.vgxteam.xyz/api/preview-image">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://api.vgxteam.xyz/support">
-    <meta name="twitter:title" content="Support & Contributors - Shadow Api'S">
-    <meta name="twitter:description" content="Acknowledging the amazing people who helped build and inspire Shadow Api'S">
-    <meta property="twitter:image" content="https://api.vgxteam.xyz/api/preview-image">
-
-    <link rel="icon" href="/src/images/icon.png" type="image/png">
-    <link rel="apple-touch-icon" href="/src/images/icon.png">
-    <link rel="shortcut icon" href="/src/images/icon.png">
-
-    <title>Support - Shadow Api'S</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-    <link rel="stylesheet" href="/assets/styles.css">
-
-    <style>
-        .support-hero {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: var(--space-xxl) 0;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .support-hero::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            opacity: 0.3;
-        }
-
-        .support-hero-content {
-            position: relative;
-            z-index: 2;
-        }
-
-        .support-hero h1 {
-            font-size: clamp(2.5rem, 5vw, 3.5rem);
-            font-weight: 800;
-            margin-bottom: var(--space-md);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-
-        .support-hero p {
-            font-size: clamp(1rem, 2.5vw, 1.2rem);
-            opacity: 0.9;
-            max-width: 500px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-
-        .contributors-section {
-            padding: var(--space-xxl) 0;
-            background: var(--background-color);
-        }
-
-        .contributor-card {
-            background: var(--card-background);
-            border-radius: var(--border-radius-lg);
-            padding: var(--space-xl);
-            box-shadow: var(--card-shadow);
-            transition: var(--hover-transition);
-            border: 1px solid var(--border-color);
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            height: 100%;
-        }
-
-        .contributor-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 0;
-        }
-
-        .contributor-card:hover {
-            transform: translateY(-8px);
-            box-shadow: var(--hover-shadow);
-        }
-
-        .contributor-card:hover::before {
-            opacity: 0.05;
-        }
-
-        .contributor-card > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .contributor-avatar {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            margin: 0 auto var(--space-lg);
-            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
-            position: relative;
-            overflow: hidden;
-            border: 4px solid var(--primary-color);
-        }
-
-        .contributor-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
-        .contributor-name {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--text-color);
-            margin-bottom: var(--space-sm);
-        }
-
-        .contributor-role {
-            font-size: 0.9rem;
-            color: var(--primary-color);
-            font-weight: 600;
-            margin-bottom: var(--space-md);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .contributor-description {
-            color: var(--text-muted);
-            line-height: 1.6;
-            margin-bottom: var(--space-lg);
-            font-size: 0.95rem;
-        }
-
-        .contributor-skills {
-            display: flex;
-            justify-content: center;
-            gap: var(--space-sm);
-            flex-wrap: wrap;
-        }
-
-        .skill-badge {
-            background: var(--highlight-color);
-            color: var(--primary-color);
-            padding: 0.4rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-top: var(--space-lg);
-            flex-wrap: wrap;
-        }
-
-        .social-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.6rem 1rem;
-            border-radius: var(--border-radius);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9rem;
-            transition: var(--hover-transition);
-            border: 2px solid transparent;
-        }
-
-        .github-btn {
-            background: #24292e;
-            color: white;
-            border-color: #24292e;
-        }
-
-        .github-btn:hover {
-            background: #1a1e22;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(36, 41, 46, 0.3);
-        }
-
-        .whatsapp-btn {
-            background: #25D366;
-            color: white;
-            border-color: #25D366;
-        }
-
-        .whatsapp-btn:hover {
-            background: #1ebe57;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
-        }
-
-        @media (max-width: 576px) {
-            .social-links {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .social-btn {
-                width: 100%;
-                max-width: 200px;
-                justify-content: center;
-            }
-        }
-
-        .thanks-section {
-            background: linear-gradient(135deg, var(--card-background), var(--background-color));
-            padding: var(--space-xxl) 0;
-            text-align: center;
-        }
-
-        .thanks-card {
-            background: var(--card-background);
-            border-radius: var(--border-radius-lg);
-            padding: var(--space-xl);
-            box-shadow: var(--card-shadow);
-            border: 1px solid var(--border-color);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .thanks-icon {
-            font-size: 3rem;
-            color: var(--primary-color);
-            margin-bottom: var(--space-lg);
-            animation: float 3s ease-in-out infinite;
-        }
-
-        .back-home-btn {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            border: none;
-            padding: var(--space-md) var(--space-xl);
-            border-radius: var(--border-radius);
-            font-weight: 600;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-sm);
-            transition: var(--hover-transition);
-            margin-top: var(--space-lg);
-        }
-
-        .back-home-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--hover-shadow);
-            color: white;
-        }
-
-        .section-title {
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
-            margin-bottom: var(--space-xl);
-            text-align: center;
-            color: var(--text-color);
-            position: relative;
-            display: inline-block;
-            width: 100%;
-        }
-
-        .section-title::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            bottom: -10px;
-            transform: translateX(-50%);
-            width: 60px;
-            height: 3px;
-            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
-            border-radius: 4px;
-        }
-
-        @media (max-width: 768px) {
-            .contributor-card {
-                padding: var(--space-lg);
-            }
-
-            .contributor-avatar {
-                width: 80px;
-                height: 80px;
-            }
-
-            .thanks-card {
-                padding: var(--space-lg);
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soporte — OmniAPI</title>
+  <meta name="description" content="Centro de soporte, contacto directo y preguntas frecuentes de OmniAPI." />
+  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css" />
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/omni-menus.js"></script>
 </head>
 <body>
-    <section class="support-hero">
-        <div class="support-hero-content">
-            <div class="container">
-                <h1><i class="fas fa-heart me-3"></i>Contributors</h1>
-                <p>Amazing people who helped build Shadow Api'S</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-link">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path class="brand-mark-ink" d="M16 3C8.82 3 3 8.82 3 16s5.82 13 13 13c4.64 0 8.71-2.43 11.01-6.09l-4.58-2.65A7.72 7.72 0 0 1 16 23.7c-4.25 0-7.7-3.45-7.7-7.7S11.75 8.3 16 8.3c2.88 0 5.39 1.58 6.72 3.92l4.58-2.65C25.03 5.65 20.82 3 16 3Z"/>
+          <rect class="brand-mark-accent" x="19" y="13.2" width="10" height="5.6" rx="2.8"/>
+        </svg>
+        <span>OmniAPI</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="/" class="nav-link">Inicio</a>
+        <a href="/docs" class="nav-link">Documentación</a>
+        <a href="/support" class="nav-link active">Soporte</a>
+      </nav>
+
+      <div class="topbar-actions" id="supportHeaderActions">
+        <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-trigger-label">Buscar</span>
+          <kbd class="cmd-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
+        <a href="/login" id="supportAuthCta" class="btn btn-primary btn-sm">Acceder</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section" style="border-bottom: none; padding-top: 56px;">
+    <div class="container">
+      <!-- Split Hero with OmniAPI Support Studio Image -->
+      <div class="support-hero-grid">
+        <div class="hero-copy">
+          <p class="section-eyebrow hero-enter" style="margin-bottom:0;">Centro de ayuda</p>
+          <h1 class="hero-enter hero-enter-delay-1" style="font-size: clamp(2.15rem, 3.8vw, 3.1rem); letter-spacing: -0.035em; line-height: 1.07; text-wrap: balance;">
+            Soporte y contacto directo
+          </h1>
+          <p class="muted hero-enter hero-enter-delay-2" style="font-size: 1rem; line-height: 1.65; max-width: 48ch;">
+            Escríbenos directamente para resolver dudas de integración, acceso a API keys o estado de los servicios de OmniAPI.
+          </p>
+        </div>
+
+        <div class="support-hero-media hero-enter hero-enter-delay-2">
+          <img
+            src="/src/assets/images/omni_api_support_1798679030405.jpg"
+            alt="Espacio de soporte y atención de OmniAPI"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+          <div class="media-fallback" style="display:none;" aria-hidden="true">
+            <span style="font-size:1.35rem;">OmniAPI Soporte</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Contact Channels (Icons only — zero raw URLs displayed) -->
+      <section aria-labelledby="contacto-directo" class="reveal">
+        <div class="section-head" style="margin-bottom: 24px;">
+          <div>
+            <p class="section-eyebrow">Contacto</p>
+            <h2 id="contacto-directo">Canales oficiales</h2>
+            <p>Elige tu medio preferido para comunicarte con el equipo de OmniAPI.</p>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <a href="mailto:fedezyljx@gmail.com" class="contact-card" aria-label="Enviar correo electrónico a soporte de OmniAPI">
+            <div class="contact-card-head">
+              <span class="contact-card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </span>
+              <div>
+                <h3>Correo electrónico</h3>
+                <p>Ideal para consultas técnicas, solicitudes de acceso y reportes detallados.</p>
+              </div>
             </div>
-        </div>
-    </section>
-
-    <section class="contributors-section">
-        <div class="container">
-            <h2 class="section-title">Api by Dev-fedexyz</h2>
-            <div class="row justify-content-center">
-                <div class="col-lg-5 col-md-6 mb-4">
-                    <div class="contributor-card h-100">
-                        <div class="contributor-avatar">
-                            <img src="https://raw.githubusercontent.com/El-brayan502/dat4/main/uploads/f6d8aa-1762553837342.jpg" alt="dev-fedexyzz" loading="dev-fedexyzz">
-                        </div>
-                        <h3 class="contributor-name">dev-fedexyzz</h3>
-                        <div class="contributor-role">
-                            <i class="fas fa-code me-2"></i>Developer
-                        </div>
-                        <p class="contributor-description">
-                           El desarrollador principal de esta API. Gracias por el increíble trabajo en el backend, el desarrollo y la depuración.
-                        </p>
-                        <div class="contributor-skills">
-                            <span class="skill-badge">
-                                <i class="fas fa-server"></i>
-                                Backend
-                            </span>
-                            <span class="skill-badge">
-                                <i class="fas fa-database"></i>
-                                Database
-                            </span>
-                        </div>
-                        <div class="social-links">
-                            <a href="https://github.com/dev-fedexyzz" target="_blank" rel="Full Stack Developer" class="social-btn github-btn">
-                                <i class="fab fa-github"></i>
-                                GitHub
-                            </a>
-                            <a href="https://whatsapp.com/channel/0029Vb7GXFc9cDDW4i1gJY1m" target="_blank" rel="Full Stack Developer" class="social-btn whatsapp-btn">
-                                <i class="fab fa-whatsapp"></i>
-                                WhatsApp
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                </div>
-        </div>
-    </section>
-
-    <section class="thanks-section">
-        <div class="container">
-            <div class="thanks-card">
-                <div class="thanks-icon">
-                    <i class="fas fa-heart"></i>
-                </div>
-                <h2>Thank You!</h2>
-                <p class="lead">
-                    Terima kasih kepada todos los que han contribuido y apoyado a Shadow Api'S. 
-                    ¡Su apoyo es invaluable! 🚀
-                </p>
-                <a href="/" class="back-home-btn">
-                    <i class="fas fa-home"></i>
-                    Back to Home
-                </a>
+            <div class="contact-card-foot">
+              <span>Enviar correo</span>
+              <span aria-hidden="true">→</span>
             </div>
+          </a>
+
+          <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-card whatsapp" aria-label="Abrir chat de WhatsApp con soporte de OmniAPI">
+            <div class="contact-card-head">
+              <span class="contact-card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+              </span>
+              <div>
+                <h3>WhatsApp</h3>
+                <p>Atención rápida y directa por mensajería para dudas sobre tu cuenta o API.</p>
+              </div>
+            </div>
+            <div class="contact-card-foot">
+              <span>Abrir chat</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
         </div>
-    </section>
+      </section>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+      <!-- FAQ -->
+      <section aria-labelledby="preguntas-frecuentes" class="reveal" style="max-width: 820px;">
+        <div class="section-head" style="margin-bottom: 24px;">
+          <div>
+            <p class="section-eyebrow">Guía rápida</p>
+            <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+          </div>
+        </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
+        <div style="display: flex; flex-direction: column; border-top: 1px solid var(--border);">
+          <details class="faq-item" open>
+            <summary>¿Necesito una API key para hacer pruebas?</summary>
+            <div class="faq-body">
+              Depende de la configuración activa del administrador. Cuando la validación por clave está activada, cada solicitud debe incluir <span class="mono">?key=TU_CLAVE</span>. Puedes ver y rotar tu clave hasta 5 veces desde tu perfil.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué significa el código HTTP 429?</summary>
+            <div class="faq-body">
+              Indica que se superó el límite de solicitudes permitido por minuto o según el plan asignado a la API key. Espera unos segundos antes de volver a consultar.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué un endpoint aparece en mantenimiento?</summary>
+            <div class="faq-body">
+              Cuando un servicio externo cambia su estructura o deja de responder temporalmente, el administrador lo marca en mantenimiento hasta restablecer su funcionamiento.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿La sesión se mantiene abierta en mi dispositivo?</summary>
+            <div class="faq-body">
+              Sí. Al mantener activa la casilla de sesión persistente al iniciar sesión, tu acceso queda guardado mediante un token seguro y el navegador puede recordar tu acceso.
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, observerOptions);
+  <footer class="site-footer" style="border-top:1px solid var(--border);">
+    <div class="container footer-inner">
+      <p>© 2026 - 2027 Veyrion &amp; Omni API. Todos los derechos reservados.</p>
+      <div class="footer-actions">
+        <div class="footer-contacts" aria-label="Canales de contacto">
+          <a href="mailto:fedezyljx@gmail.com" class="contact-icon-btn" aria-label="Contactar por correo electrónico" title="Correo electrónico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+          <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-icon-btn whatsapp" aria-label="Contactar por WhatsApp" title="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
 
-            document.querySelectorAll('.contributor-card').forEach((card, index) => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(30px)';
-                card.style.transition = `opacity 0.6s ease ${index * 0.2}s, transform 0.6s ease ${index * 0.2}s`;
-                observer.observe(card);
-            });
-
-            document.querySelectorAll('.skill-badge').forEach(badge => {
-                badge.addEventListener('mouseenter', function() {
-                    this.style.transform = 'scale(1.05)';
-                });
-
-                badge.addEventListener('mouseleave', function() {
-                    this.style.transform = 'scale(1)';
-                });
-            });
-
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const savedTheme = localStorage.getItem('darkMode');
-
-            if (savedTheme === 'true' || (savedTheme === null && prefersDark)) {
-                document.body.classList.add('dark-mode');
+  <script>
+    (function () {
+      function initials(name) {
+        const parts = String(name || "OM").trim().split(/\s+/).filter(Boolean)
+        return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || "OM").slice(0, 2).toUpperCase()
+      }
+      fetch("/api/auth/session", { credentials: "same-origin" })
+        .then((r) => r.json())
+        .then((session) => {
+          if (!session.authenticated || !session.user) return
+          const actions = document.getElementById("supportHeaderActions")
+          const cta = document.getElementById("supportAuthCta")
+          if (cta) cta.remove()
+          const chip = document.createElement("a")
+          chip.href = session.user.role === "admin" ? "/admin" : "/profile"
+          chip.className = "profile-chip"
+          if (session.user.avatarUrl) {
+            const img = document.createElement("img")
+            img.src = session.user.avatarUrl
+            img.alt = session.user.name || "Perfil"
+            img.className = "profile-chip-avatar"
+            img.onerror = () => {
+              const sp = document.createElement("span")
+              sp.className = "profile-chip-initials"
+              sp.textContent = initials(session.user.name)
+              img.replaceWith(sp)
             }
-        });
-    </script>
+            chip.appendChild(img)
+          } else {
+            const sp = document.createElement("span")
+            sp.className = "profile-chip-initials"
+            sp.textContent = initials(session.user.name)
+            chip.appendChild(sp)
+          }
+          const label = document.createElement("span")
+          label.textContent = session.user.name || "Perfil"
+          chip.appendChild(label)
+          actions.appendChild(chip)
+        })
+        .catch(() => {})
+    })()
+  </script>
 </body>
-    </html>
+</html>

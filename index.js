@@ -2,77 +2,279 @@ import express from "express"
 import chalk from "chalk"
 import fs from "fs"
 import cors from "cors"
+import crypto from "crypto"
+import os from "os"
 import path from "path"
 import { fileURLToPath, pathToFileURL } from "url"
-import { createRequire } from "module"
 import dotenv from "dotenv"
 import { startDiscordBot, updateStats } from "./src/discord.js"
-
-const nodeVersion = process.versions.node.split(".")[0]
-if (Number.parseInt(nodeVersion) < 20) {
-  console.error("\x1b[31m%s\x1b[0m", "╔════════════════════════════════════════════════════════╗")
-  console.error("\x1b[31m%s\x1b[0m", "║                   ERROR: NODE.JS VERSION               ║")
-  console.error("\x1b[31m%s\x1b[0m", "╚════════════════════════════════════════════════════════╝")
-  console.error("\x1b[31m%s\x1b[0m", `[ERROR] You are using Node.js v${process.versions.node}`)
-  console.error("\x1b[31m%s\x1b[0m", "[ERROR] Raol-UI requires Node.js v20 or higher to run properly")
-  console.error("\x1b[31m%s\x1b[0m", "[ERROR] Please update your Node.js installation and try again")
-  console.error("\x1b[31m%s\x1b[0m", "[ERROR] Visit https://nodejs.org to download the latest version")
-  console.error("\x1b[31m%s\x1b[0m", "╔════════════════════════════════════════════════════════╗")
-  console.error("\x1b[31m%s\x1b[0m", "║                  SHUTTING DOWN...                      ║")
-  console.error("\x1b[31m%s\x1b[0m", "╚════════════════════════════════════════════════════════╝")
-  process.exit(1)
-}
+import {
+  updateAccountProfile,
+  updateAccountPassword,
+  updateAccountAvatar,
+  getAccountProfile,
+  rotateAccountApiKey,
+  registerUser,
+  authenticateAccount,
+  checkLoginRateLimit,
+  recordFailedLogin,
+  clearLoginAttempts,
+  createSession,
+  destroySession,
+  extractToken,
+  getSession,
+  setSessionCookie,
+  clearSessionCookie,
+  requireAuth,
+  requireAdmin,
+} from "./src/auth.js"
 
 dotenv.config()
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const require = createRequire(import.meta.url)
 
 const app = express()
-let PORT = process.env.PORT || 3000
+const PORT = Number.parseInt(process.env.PORT || "3000", 10)
+const HOST = "0.0.0.0"
+
+const settingsPath = path.join(__dirname, "src", "settings.json")
+const notificationsPath = path.join(__dirname, "src", "notifications.json")
+const sponsorPath = path.join(__dirname, "src", "sponsor.json")
+
+function readJsonFile(filePath, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf-8"))
+  } catch {
+    return fallback
+  }
+}
+
+function writeJsonFile(filePath, data) {
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8")
+}
+
+function getSettings() {
+  return readJsonFile(settingsPath, {
+    name: "OmniAPI",
+    slogan: "One API. Infinite Possibilities.",
+    version: "1.0.0",
+    description: "One API. Infinite Possibilities. Plataforma REST API unificada.",
+    maintenance: { enabled: false, message: "" },
+    bannerImage: "/src/assets/images/omni_api_banner_1798679029662.jpg",
+    previewImage: "/src/assets/images/omni_api_banner_1798679029662.jpg",
+    header: { status: "Operativo" },
+    apiSettings: { creator: "Veyrion", requireApikey: false, apikey: {} },
+    categories: [],
+    apiKeys: [],
+  })
+}
+
+function sanitizePublicSettings(raw) {
+  return {
+    name: raw.name || "OmniAPI",
+    slogan: raw.slogan || "One API. Infinite Possibilities.",
+    version: raw.version || "1.0.0",
+    description: raw.description || "",
+    maintenance: {
+      enabled: Boolean(raw.maintenance?.enabled),
+      message: raw.maintenance?.message || "",
+    },
+    bannerImage: raw.bannerImage || "/src/assets/images/omni_api_banner_1798679029662.jpg",
+    previewImage: raw.previewImage || "/src/assets/images/omni_api_banner_1798679029662.jpg",
+    header: {
+      status: raw.header?.status || "Operativo",
+    },
+    apiSettings: {
+      creator: raw.apiSettings?.creator || "Veyrion",
+      requireApikey: Boolean(raw.apiSettings?.requireApikey),
+    },
+    categories: Array.isArray(raw.categories) ? raw.categories : [],
+  }
+}
+
+function sendErrorResponse(req, res, statusCode, title, message) {
+  const wantsJson =
+    req.path.startsWith("/api/") ||
+    req.path.startsWith("/ai/") ||
+    req.path.startsWith("/downloader/") ||
+    req.path.startsWith("/anime/") ||
+    req.path.startsWith("/maker/") ||
+    req.path.startsWith("/random/") ||
+    (req.headers.accept && req.headers.accept.includes("application/json"))
+
+  if (wantsJson) {
+    const s = getSettings()
+    return res.status(statusCode).json({
+      status: false,
+      creator: s.apiSettings?.creator || "Veyrion",
+      api: s.name || "OmniAPI",
+      message: message || title,
+      result: null,
+    })
+  }
+
+  return res.status(statusCode).send(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${statusCode} — ${title} · Omni API</title>
+  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css" />
+</head>
+<body class="error-page">
+  <main class="error-shell">
+    <p class="error-code mono">${statusCode}</p>
+    <h1>${title}</h1>
+    <p class="muted">${message}</p>
+    <div class="error-actions">
+      <a href="/" class="btn btn-primary">Volver al inicio</a>
+      <a href="/docs" class="btn btn-secondary">Ver documentación</a>
+    </div>
+  </main>
+</body>
+</html>`)
+}
 
 app.enable("trust proxy")
 app.set("json spaces", 2)
 
-app.use(express.json())
+app.use(express.json({ limit: "4mb" }))
 app.use(express.urlencoded({ extended: false }))
-app.use(cors())
 
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff")
-  res.setHeader("X-Frame-Options", "DENY")
-  res.setHeader("X-XSS-Protection", "1; mode=block")
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin")
   next()
 })
 
-const requestCounts = new Map()
-const RATE_LIMIT_WINDOW = 1 * 60 * 1000
-const RATE_LIMIT_MAX = 50
+const publicCors = cors()
+const isProtectedApiPath = (reqPath) =>
+  reqPath.startsWith("/api/auth") ||
+  reqPath.startsWith("/api/admin") ||
+  reqPath.startsWith("/api/profile")
 
 app.use((req, res, next) => {
-  try {
-    const settings = JSON.parse(fs.readFileSync(path.join(__dirname, "./src/settings.json"), "utf-8"))
-    
-    const isApiEndpoint = req.path.startsWith('/api/') || 
-                         req.path.startsWith('/ai/') || 
-                         req.path.startsWith('/random/') || 
-                         req.path.startsWith('/maker/')
-    
-    if (isApiEndpoint) {
-      const endpoint = req.path.replace('/api/', '').replace('/ai/', 'ai/').replace('/random/', 'random/').replace('/maker/', 'maker/')
-      updateStats(endpoint)
+  if (isProtectedApiPath(req.path)) {
+    return next()
+  }
+  return publicCors(req, res, next)
+})
+
+// Real in-memory telemetry for the Admin Panel
+const apiTelemetry = {
+  startedAt: Date.now(),
+  totalRequests: 0,
+  successRequests: 0,
+  errorRequests: 0,
+  endpointCounts: new Map(),
+  recentLogs: [],
+}
+
+function recordTelemetry(entry) {
+  apiTelemetry.totalRequests++
+  if (entry.status >= 400) {
+    apiTelemetry.errorRequests++
+  } else {
+    apiTelemetry.successRequests++
+  }
+  const key = entry.path
+  apiTelemetry.endpointCounts.set(key, (apiTelemetry.endpointCounts.get(key) || 0) + 1)
+  apiTelemetry.recentLogs.unshift(entry)
+  if (apiTelemetry.recentLogs.length > 60) {
+    apiTelemetry.recentLogs.length = 60
+  }
+}
+
+const isTrackedApiEndpoint = (reqPath) =>
+  reqPath.startsWith("/ai/") ||
+  reqPath.startsWith("/downloader/") ||
+  reqPath.startsWith("/anime/") ||
+  reqPath.startsWith("/maker/") ||
+  reqPath.startsWith("/random/") ||
+  reqPath.startsWith("/search/")
+
+// Rate limiter + telemetry middleware
+const requestCounts = new Map()
+const RATE_LIMIT_WINDOW = 60 * 1000
+const RATE_LIMIT_MAX = 120
+
+app.use((req, res, next) => {
+  const tracked = isTrackedApiEndpoint(req.path)
+
+  if (tracked) {
+    const start = Date.now()
+    const originalJson = res.json.bind(res)
+    res.json = (body) => {
+      if (body && typeof body === "object" && !Array.isArray(body)) {
+        const s = getSettings()
+        const creator = s.apiSettings?.creator || "Veyrion"
+        const apiName = s.name || "OmniAPI"
+        const isOk = typeof body.status === "boolean" ? body.status : res.statusCode < 400
+        if (isOk) {
+          const result =
+            body.result !== undefined
+              ? body.result
+              : body.data !== undefined
+                ? body.data
+                : (() => {
+                    const clone = { ...body }
+                    delete clone.status
+                    delete clone.creator
+                    delete clone.api
+                    delete clone.message
+                    delete clone.timestamp
+                    return clone
+                  })()
+          return originalJson({
+            status: true,
+            creator,
+            api: apiName,
+            message: body.message || "Successfully generated",
+            result,
+          })
+        }
+        return originalJson({
+          status: false,
+          creator,
+          api: apiName,
+          message: body.message || body.error || "Request failed",
+          result: null,
+        })
+      }
+      return originalJson(body)
     }
-    
-    if (isApiEndpoint && settings.apiSettings && settings.apiSettings.requireApikey === false) {
-      return next()
-    }
-  } catch (error) {
-    console.error("Error loading settings for rate limiting:", error)
+
+    res.on("finish", () => {
+      const durationMs = Date.now() - start
+      recordTelemetry({
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        durationMs,
+        timestamp: new Date().toISOString(),
+      })
+      updateStats(req.path.replace(/^\//, ""))
+    })
   }
 
-  const ip = req.ip || req.connection.remoteAddress
+  const currentSettings = getSettings()
+  if (tracked && currentSettings.apiSettings?.requireApikey === false) {
+    return next()
+  }
+
+  const isStaticAsset =
+    req.path.startsWith("/assets/") ||
+    req.path.startsWith("/src/images/") ||
+    req.path.startsWith("/src/assets/")
+
+  if (isStaticAsset) {
+    return next()
+  }
+
+  const ip = req.ip || req.socket?.remoteAddress || "unknown"
   const now = Date.now()
 
   if (!requestCounts.has(ip)) {
@@ -85,7 +287,13 @@ app.use((req, res, next) => {
     } else {
       data.count++
       if (data.count > RATE_LIMIT_MAX) {
-        return res.status(429).sendFile(path.join(__dirname, "page", "status", "4xx", "429.html"))
+        return sendErrorResponse(
+          req,
+          res,
+          429,
+          "Límite de solicitudes excedido",
+          "Has superado el máximo de solicitudes permitidas por minuto. Intenta de nuevo en unos segundos."
+        )
       }
     }
   }
@@ -99,159 +307,738 @@ setInterval(() => {
       requestCounts.delete(ip)
     }
   }
-}, RATE_LIMIT_WINDOW)
+}, RATE_LIMIT_WINDOW).unref()
 
+// Maintenance mode check (always lets admins, auth, settings, and static assets through)
 app.use((req, res, next) => {
-  try {
-    const settings = JSON.parse(fs.readFileSync(path.join(__dirname, "./src/settings.json"), "utf-8"))
+  const currentSettings = getSettings()
+  if (!currentSettings.maintenance?.enabled) return next()
 
-    const skipPaths = ["/api/settings", "/assets/", "/src/", "/api/preview-image", "/src/sponsor.json", "/support"]
-    const shouldSkip = skipPaths.some((path) => req.path.startsWith(path))
-
-    if (settings.maintenance && settings.maintenance.enabled && !shouldSkip) {
-      if (req.path.startsWith("/api/") || req.path.startsWith("/ai/")) {
-        return res.status(503).json({
-          status: false,
-          error: "Service temporarily unavailable",
-          message: "The API is currently under maintenance. Please try again later.",
-          maintenance: true,
-          creator: settings.apiSettings?.creator || "VGX Team",
-        })
-      }
-
-      return res.status(503).sendFile(path.join(__dirname, "page", "status", "maintenance", "maintenance.html"))
-    }
-
-    next()
-  } catch (error) {
-    console.error("Error checking maintenance mode:", error)
-    next()
+  const skipPrefixes = [
+    "/api/settings",
+    "/api/auth/",
+    "/api/admin/",
+    "/api/profile",
+    "/api/avatars/",
+    "/api/preview-image",
+    "/assets/",
+    "/src/",
+    "/login",
+    "/profile",
+    "/admin",
+  ]
+  if (skipPrefixes.some((prefix) => req.path.startsWith(prefix))) {
+    return next()
   }
-})
 
-app.get("/assets/styles.css", (req, res) => {
-  res.setHeader("Content-Type", "text/css")
-  res.sendFile(path.join(__dirname, "page", "docs", "styles.css"))
-})
-
-app.get("/assets/script.js", (req, res) => {
-  res.setHeader("Content-Type", "application/javascript")
-  res.sendFile(path.join(__dirname, "page", "docs", "script.js"))
-})
-
-app.get("/page/sponsor.json", (req, res) => {
-  try {
-    const sponsorData = JSON.parse(fs.readFileSync(path.join(__dirname, "src", "sponsor.json"), "utf-8"))
-    res.json(sponsorData)
-  } catch (error) {
-    res.status(500).json({ error: "Failed to load sponsor data" })
+  // Signed-in admin bypasses maintenance screen
+  if (getSession(req)?.role === "admin") {
+    return next()
   }
-})
 
-app.get("/api/preview-image", (req, res) => {
-  try {
-    const previewImagePath = path.join(__dirname, "src", "images", "preview.png")
-
-    if (fs.existsSync(previewImagePath)) {
-      res.setHeader("Content-Type", "image/png")
-      res.setHeader("Cache-Control", "public, max-age=86400")
-      res.sendFile(previewImagePath)
-    } else {
-      const bannerPath = path.join(__dirname, "src", "images", "banner.jpg")
-      if (fs.existsSync(bannerPath)) {
-        res.setHeader("Content-Type", "image/jpeg")
-        res.setHeader("Cache-Control", "public, max-age=86400")
-        res.sendFile(bannerPath)
-      } else {
-        const iconPath = path.join(__dirname, "src", "images", "icon.png")
-        res.setHeader("Content-Type", "image/png")
-        res.setHeader("Cache-Control", "public, max-age=86400")
-        res.sendFile(iconPath)
-      }
-    }
-  } catch (error) {
-    console.error("Error serving preview image:", error)
-    res.status(404).json({ error: "Preview image not found" })
+  if (isTrackedApiEndpoint(req.path) || req.path.startsWith("/api/")) {
+    return res.status(503).json({
+      status: false,
+      creator: currentSettings.apiSettings?.creator || "Veyrion",
+      api: currentSettings.name || "OmniAPI",
+      message: currentSettings.maintenance?.message || "OmniAPI está en mantenimiento temporal.",
+      result: null,
+      maintenance: true,
+    })
   }
-})
 
-app.get("/api/settings", (req, res) => {
-  try {
-    const settings = JSON.parse(fs.readFileSync(path.join(__dirname, "src", "settings.json"), "utf-8"))
-    res.json(settings)
-  } catch (error) {
-    res.status(500).sendFile(path.join(__dirname, "page", "status", "5xx", "500.html"))
+  const maintenanceFile = path.join(__dirname, "page", "status", "maintenance", "maintenance.html")
+  if (fs.existsSync(maintenanceFile)) {
+    return res.status(503).sendFile(maintenanceFile)
   }
+  return sendErrorResponse(
+    req,
+    res,
+    503,
+    "Servicio en mantenimiento",
+    currentSettings.maintenance?.message || "Volvemos en breve."
+  )
 })
 
-app.get("/api/notifications", (req, res) => {
-  try {
-    const notifications = JSON.parse(fs.readFileSync(path.join(__dirname, "src", "notifications.json"), "utf-8"))
-    res.json(notifications)
-  } catch (error) {
-    res.status(500).sendFile(path.join(__dirname, "page", "status", "5xx", "500.html"))
-  }
-})
-
-app.get("/support", (req, res) => {
-  res.sendFile(path.join(__dirname, "page", "support.html"))
-})
-
+// Block direct browsing of raw server files
 app.use((req, res, next) => {
-  const blockedPaths = [
+  const blocked = [
     "/page/",
     "/src/settings.json",
     "/src/notifications.json",
-    "/page/styles.css",
-    "/page/script.js",
+    "/src/sponsor.json",
+    "/src/users.json",
+    "/src/admin-profile.json",
+    "/src/sessions.json",
+    "/src/uploads/",
+    "/src/auth.js",
+    "/src/discord.js",
+    "/src/api/",
+    "/src/middleware/",
   ]
+  const isBlocked = blocked.some((p) => (p.endsWith("/") ? req.path.startsWith(p) : req.path === p))
+  if (isBlocked) {
+    return sendErrorResponse(req, res, 403, "Acceso denegado", "Este recurso no es público.")
+  }
+  next()
+})
 
-  const isBlocked = blockedPaths.some((blocked) => {
-    if (blocked.endsWith("/")) {
-      return req.path.startsWith(blocked)
-    }
-    return req.path === blocked
+// Static assets
+app.use("/assets", express.static(path.join(__dirname, "page", "assets")))
+app.use("/src/images", express.static(path.join(__dirname, "src", "images")))
+app.use("/src/assets/images", express.static(path.join(__dirname, "src", "assets", "images")))
+
+app.get("/api/preview-image", (req, res) => {
+  const heroPath = path.join(__dirname, "src", "assets", "images", "omni_api_banner_1798679029662.jpg")
+  if (fs.existsSync(heroPath)) {
+    res.setHeader("Content-Type", "image/jpeg")
+    res.setHeader("Cache-Control", "public, max-age=86400")
+    return res.sendFile(heroPath)
+  }
+  const svgLogo = path.join(__dirname, "src", "images", "omni-logo.svg")
+  if (fs.existsSync(svgLogo)) {
+    res.setHeader("Content-Type", "image/svg+xml")
+    return res.sendFile(svgLogo)
+  }
+  return res.status(404).json({ status: false, error: "Imagen no encontrada" })
+})
+
+app.get("/page/sponsor.json", (req, res) => {
+  res.json(readJsonFile(sponsorPath, { enabled: false, sponsors: [] }))
+})
+
+// Public sanitized settings (never leaks private API keys!)
+app.get("/api/settings", (req, res) => {
+  const raw = getSettings()
+  res.json(sanitizePublicSettings(raw))
+})
+
+app.get("/api/notifications", (req, res) => {
+  res.json(readJsonFile(notificationsPath, []))
+})
+
+// ==================== AUTH ROUTES ====================
+app.post("/api/auth/register", (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || "unknown"
+  const limit = checkLoginRateLimit(ip)
+  if (!limit.allowed) {
+    return res.status(429).json({
+      status: false,
+      error: "Demasiados intentos",
+      message: `Por seguridad, espera ${limit.waitMinutes} minuto(s) antes de intentar de nuevo.`,
+    })
+  }
+
+  const result = registerUser({
+    name: req.body?.name,
+    email: req.body?.email,
+    password: req.body?.password,
   })
 
-  if (isBlocked) {
-    return res.status(403).sendFile(path.join(__dirname, "page", "status", "4xx", "403.html"))
+  if (!result.ok) {
+    recordFailedLogin(ip)
+    return res.status(400).json({
+      status: false,
+      error: "Registro inválido",
+      message: result.error,
+    })
   }
-  next()
+
+  clearLoginAttempts(ip)
+  const remember = req.body?.remember !== false
+  const { token, session } = createSession(result.user.email, "user", result.user.name, result.user.id, remember)
+  setSessionCookie(req, res, token, remember)
+
+  return res.status(201).json({
+    status: true,
+    user: {
+      name: session.name,
+      email: session.email,
+      avatarUrl: result.user.avatarUrl || "",
+      role: session.role,
+    },
+    redirectTo: "/profile",
+    token,
+  })
 })
 
-app.use("/src/images", express.static(path.join(__dirname, "src", "images")))
-
-app.use("/src", (req, res, next) => {
-  if (req.path.match(/\.(jpg|jpeg|png|gif|svg|ico)$/i)) {
-    express.static(path.join(__dirname, "src"))(req, res, next)
-  } else {
-    res.status(403).sendFile(path.join(__dirname, "page", "status", "4xx", "403.html"))
+app.post("/api/auth/login", (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || "unknown"
+  const limit = checkLoginRateLimit(ip)
+  if (!limit.allowed) {
+    return res.status(429).json({
+      status: false,
+      error: "Demasiados intentos",
+      message: `Por seguridad, espera ${limit.waitMinutes} minuto(s) antes de intentar de nuevo.`,
+    })
   }
+
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : ""
+  const password = typeof req.body?.password === "string" ? req.body.password : ""
+
+  if (!email || !password) {
+    return res.status(400).json({
+      status: false,
+      error: "Campos incompletos",
+      message: "Ingresa tu correo electrónico y contraseña.",
+    })
+  }
+
+  const account = authenticateAccount(email, password)
+  if (!account) {
+    recordFailedLogin(ip)
+    return res.status(401).json({
+      status: false,
+      error: "Credenciales inválidas",
+      message: "El correo electrónico o la contraseña no coinciden.",
+    })
+  }
+
+  clearLoginAttempts(ip)
+  const remember = req.body?.remember !== false
+  const { token, session } = createSession(account.email, account.role, account.name, account.userId, remember)
+  setSessionCookie(req, res, token, remember)
+
+  return res.json({
+    status: true,
+    user: {
+      name: session.name,
+      email: session.email,
+      avatarUrl: account.avatarUrl || "",
+      role: session.role,
+    },
+    redirectTo: session.role === "admin" ? "/admin" : "/profile",
+    token,
+  })
 })
 
-const settingsPath = path.join(__dirname, "./src/settings.json")
-const settings = JSON.parse(fs.readFileSync(settingsPath, "utf-8"))
+app.post("/api/auth/logout", (req, res) => {
+  const token = extractToken(req)
+  destroySession(token)
+  clearSessionCookie(req, res)
+  return res.json({ status: true, message: "Sesión cerrada." })
+})
 
-app.use((req, res, next) => {
-  const originalJson = res.json
-  res.json = function (data) {
-    if (data && typeof data === "object") {
-      const responseData = {
-        status: data.status ?? true,
-        creator: settings.apiSettings.creator || "RaolByte",
-        ...data,
-      }
-      return originalJson.call(this, responseData)
+app.get("/api/auth/session", (req, res) => {
+  const session = getSession(req)
+  if (!session) {
+    return res.json({ authenticated: false, user: null })
+  }
+  if (session.remember !== false && session.token) {
+    setSessionCookie(req, res, session.token, true)
+  }
+  const profile = getAccountProfile(session)
+  return res.json({
+    authenticated: true,
+    user: profile
+      ? {
+          name: profile.name,
+          email: profile.email,
+          role: profile.role,
+          avatarUrl: profile.avatarUrl || "",
+          createdAt: session.createdAt,
+          expiresAt: session.expiresAt,
+        }
+      : {
+          name: session.name,
+          email: session.email,
+          role: session.role,
+          avatarUrl: "",
+          createdAt: session.createdAt,
+          expiresAt: session.expiresAt,
+        },
+  })
+})
+
+// ==================== PROFILE & AVATAR ROUTES ====================
+const AVATARS_DIR = path.join(__dirname, "src", "uploads", "avatars")
+fs.mkdirSync(AVATARS_DIR, { recursive: true })
+
+function detectImageExtension(buffer) {
+  if (!buffer || buffer.length < 12) return null
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return { ext: "png", mime: "image/png" }
+  }
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return { ext: "jpg", mime: "image/jpeg" }
+  }
+  // GIF: GIF87a / GIF89a
+  if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38) {
+    return { ext: "gif", mime: "image/gif" }
+  }
+  // WebP: RIFF....WEBP
+  if (
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return { ext: "webp", mime: "image/webp" }
+  }
+  return null
+}
+
+function removeOldAvatarFile(avatarUrl) {
+  if (!avatarUrl || !avatarUrl.startsWith("/api/avatars/")) return
+  const filename = path.basename(avatarUrl)
+  if (!/^[a-zA-Z0-9_-]+\.(png|jpg|gif|webp)$/.test(filename)) return
+  const resolved = path.resolve(AVATARS_DIR, filename)
+  if (!resolved.startsWith(AVATARS_DIR + path.sep)) return
+  try {
+    if (fs.existsSync(resolved)) fs.unlinkSync(resolved)
+  } catch {
+    // ignore cleanup failures
+  }
+}
+
+app.get("/api/avatars/:filename", (req, res) => {
+  const filename = req.params.filename || ""
+  if (!/^[a-zA-Z0-9_-]+\.(png|jpg|gif|webp)$/.test(filename)) {
+    return res.status(404).end()
+  }
+  const resolved = path.resolve(AVATARS_DIR, filename)
+  if (!resolved.startsWith(AVATARS_DIR + path.sep) || !fs.existsSync(resolved)) {
+    return res.status(404).end()
+  }
+  res.setHeader("X-Content-Type-Options", "nosniff")
+  res.setHeader("Cache-Control", "public, max-age=3600")
+  return res.sendFile(resolved)
+})
+
+app.get("/api/profile", requireAuth, (req, res) => {
+  const profile = getAccountProfile(req.authSession)
+  if (!profile) {
+    return res.status(404).json({ status: false, message: "Perfil no encontrado." })
+  }
+  return res.json({ status: true, profile })
+})
+
+app.put("/api/profile", requireAuth, (req, res) => {
+  const result = updateAccountProfile(req.authSession, {
+    name: req.body?.name,
+    email: req.body?.email,
+  })
+  if (!result.ok) {
+    return res.status(400).json({ status: false, error: result.error, message: result.error })
+  }
+  return res.json({ status: true, profile: result.profile, message: "Perfil actualizado." })
+})
+
+app.post("/api/profile/password", requireAuth, (req, res) => {
+  const result = updateAccountPassword(req.authSession, req.body?.currentPassword, req.body?.newPassword)
+  if (!result.ok) {
+    return res.status(400).json({ status: false, error: result.error, message: result.error })
+  }
+  return res.json({ status: true, message: "Contraseña actualizada correctamente." })
+})
+
+app.post("/api/profile/apikey", requireAuth, (req, res) => {
+  const result = rotateAccountApiKey(req.authSession, req.body?.customKey || "")
+  if (!result.ok) {
+    return res.status(400).json({ status: false, error: result.error, message: result.error })
+  }
+  return res.json({ status: true, profile: result.profile, message: "API key actualizada correctamente." })
+})
+
+app.post("/api/profile/avatar", requireAuth, (req, res) => {
+  const dataUrl = typeof req.body?.dataUrl === "string" ? req.body.dataUrl : ""
+  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/)
+  if (!match) {
+    return res.status(400).json({
+      status: false,
+      message: "Formato no válido. Selecciona una imagen PNG, JPG, WebP o GIF.",
+    })
+  }
+  const buffer = Buffer.from(match[2], "base64")
+  if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
+    return res.status(400).json({
+      status: false,
+      message: "La imagen debe pesar máximo 2 MB.",
+    })
+  }
+  const detected = detectImageExtension(buffer)
+  if (!detected) {
+    return res.status(400).json({
+      status: false,
+      message: "El archivo no corresponde a una imagen válida.",
+    })
+  }
+
+  const filename = `${crypto.randomBytes(12).toString("hex")}.${detected.ext}`
+  const targetPath = path.resolve(AVATARS_DIR, filename)
+  if (!targetPath.startsWith(AVATARS_DIR + path.sep)) {
+    return res.status(400).json({ status: false, message: "Ruta de archivo inválida." })
+  }
+  fs.writeFileSync(targetPath, buffer)
+
+  const newUrl = `/api/avatars/${filename}`
+  const result = updateAccountAvatar(req.authSession, newUrl)
+  if (!result.ok) {
+    removeOldAvatarFile(newUrl)
+    return res.status(400).json({ status: false, message: result.error })
+  }
+  removeOldAvatarFile(result.oldAvatar)
+  return res.json({ status: true, profile: result.profile, message: "Foto de perfil actualizada." })
+})
+
+app.delete("/api/profile/avatar", requireAuth, (req, res) => {
+  const result = updateAccountAvatar(req.authSession, "")
+  if (!result.ok) {
+    return res.status(400).json({ status: false, message: result.error })
+  }
+  removeOldAvatarFile(result.oldAvatar)
+  return res.json({ status: true, profile: result.profile, message: "Foto de perfil eliminada." })
+})
+
+// ==================== ADMIN API ROUTES ====================
+app.get("/api/admin/overview", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  const notifications = readJsonFile(notificationsPath, [])
+  const categories = Array.isArray(raw.categories) ? raw.categories : []
+  const allEndpoints = categories.flatMap((c) => c.items || [])
+  const readyEndpoints = allEndpoints.filter((i) => (i.status || "ready") === "ready").length
+  const apiKeys = Array.isArray(raw.apiKeys) ? raw.apiKeys : []
+  const activeKeys = apiKeys.filter((k) => k.active !== false).length
+
+  const topEndpoints = Array.from(apiTelemetry.endpointCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([endpoint, count]) => ({ endpoint, count }))
+
+  const mem = process.memoryUsage()
+  const uptimeSeconds = Math.floor((Date.now() - apiTelemetry.startedAt) / 1000)
+
+  res.json({
+    status: true,
+    stats: {
+      totalRequests: apiTelemetry.totalRequests,
+      successRequests: apiTelemetry.successRequests,
+      errorRequests: apiTelemetry.errorRequests,
+      totalEndpoints: allEndpoints.length,
+      readyEndpoints,
+      totalCategories: categories.length,
+      totalApiKeys: apiKeys.length,
+      activeApiKeys: activeKeys,
+      totalNotifications: Array.isArray(notifications) ? notifications.length : 0,
+      maintenanceEnabled: Boolean(raw.maintenance?.enabled),
+      requireApikey: Boolean(raw.apiSettings?.requireApikey),
+      uptimeSeconds,
+      memoryUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
+      totalMemoryMb: Math.round(os.totalmem() / 1024 / 1024),
+      nodeVersion: process.version,
+    },
+    topEndpoints,
+    recentLogs: apiTelemetry.recentLogs.slice(0, 25),
+  })
+})
+
+app.get("/api/admin/settings", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  res.json({
+    status: true,
+    settings: raw,
+  })
+})
+
+app.put("/api/admin/settings", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  const body = req.body || {}
+
+  if (typeof body.name === "string" && body.name.trim()) {
+    raw.name = body.name.trim().slice(0, 60)
+  }
+  if (typeof body.version === "string" && body.version.trim()) {
+    raw.version = body.version.trim().slice(0, 24)
+  }
+  if (typeof body.description === "string") {
+    raw.description = body.description.trim().slice(0, 280)
+  }
+  if (!raw.header) raw.header = {}
+  if (typeof body.headerStatus === "string" && body.headerStatus.trim()) {
+    raw.header.status = body.headerStatus.trim().slice(0, 32)
+  }
+  if (!raw.apiSettings) raw.apiSettings = { creator: "Omni API", requireApikey: false, apikey: {} }
+  if (typeof body.creator === "string" && body.creator.trim()) {
+    raw.apiSettings.creator = body.creator.trim().slice(0, 60)
+  }
+  if (typeof body.requireApikey === "boolean") {
+    raw.apiSettings.requireApikey = body.requireApikey
+  }
+  if (!raw.maintenance) raw.maintenance = { enabled: false, message: "" }
+  if (typeof body.maintenanceEnabled === "boolean") {
+    raw.maintenance.enabled = body.maintenanceEnabled
+  }
+  if (typeof body.maintenanceMessage === "string") {
+    raw.maintenance.message = body.maintenanceMessage.trim().slice(0, 300)
+  }
+
+  writeJsonFile(settingsPath, raw)
+  res.json({ status: true, settings: raw, message: "Configuración guardada." })
+})
+
+app.post("/api/admin/password", requireAdmin, (req, res) => {
+  const { currentPassword, newPassword } = req.body || {}
+  const result = updateAccountPassword(req.adminSession, currentPassword, newPassword)
+  if (!result.ok) {
+    return res.status(400).json({ status: false, error: result.error, message: result.error })
+  }
+  return res.json({ status: true, message: "Contraseña actualizada correctamente." })
+})
+
+// API Keys CRUD
+app.post("/api/admin/keys", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  if (!Array.isArray(raw.apiKeys)) raw.apiKeys = []
+  if (!raw.apiSettings) raw.apiSettings = { creator: "Omni API", requireApikey: false, apikey: {} }
+  if (!raw.apiSettings.apikey) raw.apiSettings.apikey = {}
+
+  const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 60) : ""
+  const category = ["free", "premium", "vip", "admin"].includes(req.body?.category)
+    ? req.body.category
+    : "free"
+  const ratelimit = typeof req.body?.ratelimit === "string" ? req.body.ratelimit.trim() : "5000/day"
+  const allowedLimits = ["100/minute", "500/minute", "1000/minute", "5000/day", "10000/day", "50000/day", "unlimited"]
+  const finalLimit = allowedLimits.includes(ratelimit) ? ratelimit : "5000/day"
+
+  if (!name) {
+    return res.status(400).json({ status: false, message: "El nombre de la clave es obligatorio." })
+  }
+
+  let keyValue = typeof req.body?.key === "string" ? req.body.key.trim() : ""
+  if (!keyValue) {
+    keyValue = `omni_${crypto.randomBytes(16).toString("base64url")}`
+  }
+  if (!/^[a-zA-Z0-9_-]{3,80}$/.test(keyValue)) {
+    return res.status(400).json({
+      status: false,
+      message: "La clave solo puede contener letras, números, guiones y guiones bajos (3-80 caracteres).",
+    })
+  }
+  if (raw.apiSettings.apikey[keyValue] || raw.apiKeys.some((k) => k.key === keyValue)) {
+    return res.status(409).json({ status: false, message: "Esa API key ya existe." })
+  }
+
+  const newKeyEntry = {
+    key: keyValue,
+    name,
+    category,
+    ratelimit: finalLimit,
+    active: true,
+    createdAt: new Date().toISOString(),
+  }
+
+  raw.apiKeys.unshift(newKeyEntry)
+  raw.apiSettings.apikey[keyValue] = {
+    rateLimit: finalLimit,
+    enabled: true,
+    category,
+    name,
+  }
+
+  writeJsonFile(settingsPath, raw)
+  res.status(201).json({ status: true, key: newKeyEntry, message: "API key creada." })
+})
+
+app.patch("/api/admin/keys/:key", requireAdmin, (req, res) => {
+  const keyId = req.params.key
+  const raw = getSettings()
+  if (!Array.isArray(raw.apiKeys)) raw.apiKeys = []
+  if (!raw.apiSettings?.apikey) raw.apiSettings = { ...(raw.apiSettings || {}), apikey: {} }
+
+  const entry = raw.apiKeys.find((k) => k.key === keyId)
+  const mapEntry = raw.apiSettings.apikey[keyId]
+
+  if (!entry && !mapEntry) {
+    return res.status(404).json({ status: false, message: "API key no encontrada." })
+  }
+
+  if (typeof req.body?.active === "boolean") {
+    if (entry) entry.active = req.body.active
+    if (mapEntry) mapEntry.enabled = req.body.active
+  }
+  if (typeof req.body?.name === "string" && req.body.name.trim()) {
+    const cleanName = req.body.name.trim().slice(0, 60)
+    if (entry) entry.name = cleanName
+    if (mapEntry) mapEntry.name = cleanName
+  }
+  if (typeof req.body?.ratelimit === "string") {
+    const allowedLimits = ["100/minute", "500/minute", "1000/minute", "5000/day", "10000/day", "50000/day", "unlimited"]
+    if (allowedLimits.includes(req.body.ratelimit)) {
+      if (entry) entry.ratelimit = req.body.ratelimit
+      if (mapEntry) mapEntry.rateLimit = req.body.ratelimit
     }
-    return originalJson.call(this, data)
+  }
+
+  writeJsonFile(settingsPath, raw)
+  res.json({ status: true, message: "API key actualizada." })
+})
+
+app.delete("/api/admin/keys/:key", requireAdmin, (req, res) => {
+  const keyId = req.params.key
+  const raw = getSettings()
+  if (!Array.isArray(raw.apiKeys)) raw.apiKeys = []
+
+  const beforeLen = raw.apiKeys.length
+  raw.apiKeys = raw.apiKeys.filter((k) => k.key !== keyId)
+  const existedInMap = Boolean(raw.apiSettings?.apikey?.[keyId])
+  if (existedInMap) {
+    delete raw.apiSettings.apikey[keyId]
+  }
+
+  if (beforeLen === raw.apiKeys.length && !existedInMap) {
+    return res.status(404).json({ status: false, message: "API key no encontrada." })
+  }
+
+  writeJsonFile(settingsPath, raw)
+  res.json({ status: true, message: "API key eliminada." })
+})
+
+// Endpoints CRUD in settings.json
+app.post("/api/admin/endpoints", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  if (!Array.isArray(raw.categories)) raw.categories = []
+
+  const categoryName = typeof req.body?.category === "string" ? req.body.category.trim().slice(0, 60) : ""
+  const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 80) : ""
+  const desc = typeof req.body?.desc === "string" ? req.body.desc.trim().slice(0, 260) : ""
+  const endpointPath = typeof req.body?.path === "string" ? req.body.path.trim() : ""
+  const status = ["ready", "update", "error"].includes(req.body?.status) ? req.body.status : "ready"
+  const params = req.body?.params && typeof req.body.params === "object" && !Array.isArray(req.body.params)
+    ? req.body.params
+    : undefined
+
+  if (!categoryName || !name || !endpointPath.startsWith("/")) {
+    return res.status(400).json({
+      status: false,
+      message: "Categoría, nombre y ruta (iniciando con /) son obligatorios.",
+    })
+  }
+
+  let category = raw.categories.find((c) => c.name.toLowerCase() === categoryName.toLowerCase())
+  if (!category) {
+    category = { name: categoryName, items: [] }
+    raw.categories.push(category)
+  }
+  if (!Array.isArray(category.items)) category.items = []
+
+  const newItem = { name, desc, path: endpointPath, status }
+  if (params && Object.keys(params).length > 0) {
+    newItem.params = params
+  }
+
+  category.items.push(newItem)
+  writeJsonFile(settingsPath, raw)
+  res.status(201).json({ status: true, item: newItem, message: "Endpoint añadido." })
+})
+
+app.put("/api/admin/endpoints", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  const { category, originalPath, name, desc, path: newPath, status } = req.body || {}
+  const targetCat = (raw.categories || []).find((c) => c.name === category)
+  if (!targetCat) {
+    return res.status(404).json({ status: false, message: "Categoría no encontrada." })
+  }
+  const item = (targetCat.items || []).find((i) => i.path === originalPath)
+  if (!item) {
+    return res.status(404).json({ status: false, message: "Endpoint no encontrado." })
+  }
+
+  if (typeof name === "string" && name.trim()) item.name = name.trim().slice(0, 80)
+  if (typeof desc === "string") item.desc = desc.trim().slice(0, 260)
+  if (typeof newPath === "string" && newPath.trim().startsWith("/")) item.path = newPath.trim()
+  if (["ready", "update", "error"].includes(status)) item.status = status
+
+  writeJsonFile(settingsPath, raw)
+  res.json({ status: true, item, message: "Endpoint actualizado." })
+})
+
+app.delete("/api/admin/endpoints", requireAdmin, (req, res) => {
+  const raw = getSettings()
+  const { category, path: targetPath } = req.body || {}
+  const targetCat = (raw.categories || []).find((c) => c.name === category)
+  if (!targetCat) {
+    return res.status(404).json({ status: false, message: "Categoría no encontrada." })
+  }
+
+  const prevLen = (targetCat.items || []).length
+  targetCat.items = (targetCat.items || []).filter((i) => i.path !== targetPath)
+  if (targetCat.items.length === prevLen) {
+    return res.status(404).json({ status: false, message: "Endpoint no encontrado." })
+  }
+  if (targetCat.items.length === 0) {
+    raw.categories = raw.categories.filter((c) => c.name !== category)
+  }
+
+  writeJsonFile(settingsPath, raw)
+  res.json({ status: true, message: "Endpoint eliminado." })
+})
+
+// Notifications CRUD
+app.get("/api/admin/notifications", requireAdmin, (req, res) => {
+  res.json({ status: true, notifications: readJsonFile(notificationsPath, []) })
+})
+
+app.post("/api/admin/notifications", requireAdmin, (req, res) => {
+  const list = readJsonFile(notificationsPath, [])
+  const title = typeof req.body?.title === "string" ? req.body.title.trim().slice(0, 100) : ""
+  const message = typeof req.body?.message === "string" ? req.body.message.trim().slice(0, 400) : ""
+
+  if (!title || !message) {
+    return res.status(400).json({ status: false, message: "Título y mensaje son obligatorios." })
+  }
+
+  const entry = {
+    id: `#${String(list.length + 1).padStart(2, "0")}-${crypto.randomBytes(2).toString("hex")}`,
+    date: new Date().toISOString().slice(0, 10),
+    title,
+    message,
+  }
+  list.unshift(entry)
+  writeJsonFile(notificationsPath, list)
+  res.status(201).json({ status: true, notification: entry, message: "Aviso publicado." })
+})
+
+app.delete("/api/admin/notifications/:id", requireAdmin, (req, res) => {
+  const id = req.params.id
+  const list = readJsonFile(notificationsPath, [])
+  const next = list.filter((n) => n.id !== id)
+  if (next.length === list.length) {
+    return res.status(404).json({ status: false, message: "Aviso no encontrado." })
+  }
+  writeJsonFile(notificationsPath, next)
+  res.json({ status: true, message: "Aviso eliminado." })
+})
+
+// Inject creator metadata into JSON responses for public API routes
+app.use((req, res, next) => {
+  if (isTrackedApiEndpoint(req.path)) {
+    const originalJson = res.json.bind(res)
+    res.json = (data) => {
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        const currentSettings = getSettings()
+        return originalJson({
+          status: data.status ?? true,
+          creator: currentSettings.apiSettings?.creator || "Omni API",
+          ...data,
+        })
+      }
+      return originalJson(data)
+    }
   }
   next()
 })
 
+// Dynamically load all API routes from src/api/*
 let totalRoutes = 0
-const apiFolder = path.join(__dirname, "./src/api")
+const apiFolder = path.join(__dirname, "src", "api")
 
 const loadApiRoutes = async () => {
+  if (!fs.existsSync(apiFolder)) return
   const subfolders = fs.readdirSync(apiFolder)
 
   for (const subfolder of subfolders) {
@@ -268,15 +1055,10 @@ const loadApiRoutes = async () => {
             if (typeof routeHandler === "function") {
               routeHandler(app)
               totalRoutes++
-              console.log(
-                chalk
-                  .bgHex("#FFFF99")
-                  .hex("#333")
-                  .bold(` Loaded Route: ${path.basename(file)} `),
-              )
+              console.log(chalk.hex("#0F172A").bgHex("#E2E8F0")(` Loaded route: ${subfolder}/${file} `))
             }
           } catch (error) {
-            console.error(`Error loading route ${file}:`, error)
+            console.error(`Error loading route ${file}:`, error.message)
           }
         }
       }
@@ -286,6 +1068,7 @@ const loadApiRoutes = async () => {
 
 await loadApiRoutes()
 
+// Page routes
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "page", "index.html"))
 })
@@ -294,135 +1077,75 @@ app.get("/docs", (req, res) => {
   res.sendFile(path.join(__dirname, "page", "docs", "index.html"))
 })
 
-console.log(chalk.bgHex("#90EE90").hex("#333").bold(" Load Complete! "))
-console.log(chalk.bgHex("#90EE90").hex("#333").bold(` Total Routes Loaded: ${totalRoutes} `))
-
-app.use((err, req, res, next) => {
-  console.error(err.stack)
-
-  if (err.status === 400) {
-    res.status(400).sendFile(path.join(__dirname, "page", "status", "4xx", "400.html"))
-  } else if (err.status === 401) {
-    res.status(401).sendFile(path.join(__dirname, "page", "status", "4xx", "401.html"))
-  } else if (err.status === 402) {
-    res.status(402).sendFile(path.join(__dirname, "page", "status", "4xx", "402.html"))
-  } else if (err.status === 403) {
-    res.status(403).sendFile(path.join(__dirname, "page", "status", "4xx", "403.html"))
-  } else if (err.status === 405) {
-    res.status(405).sendFile(path.join(__dirname, "page", "status", "4xx", "405.html"))
-  } else if (err.status === 406) {
-    res.status(406).sendFile(path.join(__dirname, "page", "status", "4xx", "406.html"))
-  } else if (err.status === 407) {
-    res.status(407).sendFile(path.join(__dirname, "page", "status", "4xx", "407.html"))
-  } else if (err.status === 408) {
-    res.status(408).sendFile(path.join(__dirname, "page", "status", "4xx", "408.html"))
-  } else if (err.status === 409) {
-    res.status(409).sendFile(path.join(__dirname, "page", "status", "4xx", "409.html"))
-  } else if (err.status === 410) {
-    res.status(410).sendFile(path.join(__dirname, "page", "status", "4xx", "410.html"))
-  } else if (err.status === 411) {
-    res.status(411).sendFile(path.join(__dirname, "page", "status", "4xx", "411.html"))
-  } else if (err.status === 412) {
-    res.status(412).sendFile(path.join(__dirname, "page", "status", "4xx", "412.html"))
-  } else if (err.status === 413) {
-    res.status(413).sendFile(path.join(__dirname, "page", "status", "4xx", "413.html"))
-  } else if (err.status === 414) {
-    res.status(414).sendFile(path.join(__dirname, "page", "status", "4xx", "414.html"))
-  } else if (err.status === 415) {
-    res.status(415).sendFile(path.join(__dirname, "page", "status", "4xx", "415.html"))
-  } else if (err.status === 416) {
-    res.status(416).sendFile(path.join(__dirname, "page", "status", "4xx", "416.html"))
-  } else if (err.status === 417) {
-    res.status(417).sendFile(path.join(__dirname, "page", "status", "4xx", "417.html"))
-  } else if (err.status === 418) {
-    res.status(418).sendFile(path.join(__dirname, "page", "status", "4xx", "418.html"))
-  } else if (err.status === 421) {
-    res.status(421).sendFile(path.join(__dirname, "page", "status", "4xx", "421.html"))
-  } else if (err.status === 422) {
-    res.status(422).sendFile(path.join(__dirname, "page", "status", "4xx", "422.html"))
-  } else if (err.status === 423) {
-    res.status(423).sendFile(path.join(__dirname, "page", "status", "4xx", "423.html"))
-  } else if (err.status === 424) {
-    res.status(424).sendFile(path.join(__dirname, "page", "status", "4xx", "424.html"))
-  } else if (err.status === 425) {
-    res.status(425).sendFile(path.join(__dirname, "page", "status", "4xx", "425.html"))
-  } else if (err.status === 426) {
-    res.status(426).sendFile(path.join(__dirname, "page", "status", "4xx", "426.html"))
-  } else if (err.status === 428) {
-    res.status(428).sendFile(path.join(__dirname, "page", "status", "4xx", "428.html"))
-  } else if (err.status === 429) {
-    res.status(429).sendFile(path.join(__dirname, "page", "status", "4xx", "429.html"))
-  } else if (err.status === 431) {
-    res.status(431).sendFile(path.join(__dirname, "page", "status", "4xx", "431.html"))
-  } else if (err.status === 451) {
-    res.status(451).sendFile(path.join(__dirname, "page", "status", "4xx", "451.html"))
-  } else if (err.status === 501) {
-    res.status(501).sendFile(path.join(__dirname, "page", "status", "5xx", "501.html"))
-  } else if (err.status === 502) {
-    res.status(502).sendFile(path.join(__dirname, "page", "status", "5xx", "502.html"))
-  } else if (err.status === 503) {
-    res.status(503).sendFile(path.join(__dirname, "page", "status", "5xx", "503.html"))
-  } else if (err.status === 504) {
-    res.status(504).sendFile(path.join(__dirname, "page", "status", "5xx", "504.html"))
-  } else if (err.status === 505) {
-    res.status(505).sendFile(path.join(__dirname, "page", "status", "5xx", "505.html"))
-  } else if (err.status === 506) {
-    res.status(506).sendFile(path.join(__dirname, "page", "status", "5xx", "506.html"))
-  } else if (err.status === 507) {
-    res.status(507).sendFile(path.join(__dirname, "page", "status", "5xx", "507.html"))
-  } else if (err.status === 508) {
-    res.status(508).sendFile(path.join(__dirname, "page", "status", "5xx", "508.html"))
-  } else if (err.status === 510) {
-    res.status(510).sendFile(path.join(__dirname, "page", "status", "5xx", "510.html"))
-  } else if (err.status === 511) {
-    res.status(511).sendFile(path.join(__dirname, "page", "status", "5xx", "511.html"))
-  } else {
-    res.status(500).sendFile(path.join(__dirname, "page", "status", "5xx", "500.html"))
-  }
+app.get("/support", (req, res) => {
+  res.sendFile(path.join(__dirname, "page", "support.html"))
 })
 
-const findAvailablePort = (startPort) => {
-  return new Promise((resolve) => {
-    const server = app
-      .listen(startPort, () => {
-        const port = server.address().port
-        server.close(() => resolve(port))
-      })
-      .on("error", () => {
-        resolve(findAvailablePort(startPort + 1))
-      })
-  })
-}
-
-const startServer = async () => {
-  try {
-    PORT = await findAvailablePort(PORT)
-
-    const server = app.listen(PORT, () => {
-      console.log(chalk.bgHex("#90EE90").hex("#333").bold(` Server is running on port ${PORT} `))
-    })
-
-    process.on('SIGTERM', () => {
-      console.log('SIGTERM received, shutting down gracefully')
-      server.close(() => {
-        console.log('Process terminated')
-        process.exit(0)
-      })
-    })
-
-    process.on('SIGINT', () => {
-      console.log('SIGINT received, shutting down gracefully')
-      server.close(() => {
-        console.log('Process terminated')
-        process.exit(0)
-      })
-    })
-
-    startDiscordBot()
-  } catch (err) {
-    console.error(chalk.bgRed.white(` Server failed to start: ${err.message} `))
-    process.exit(1)
+app.get("/login", (req, res) => {
+  const session = getSession(req)
+  if (session) {
+    return res.redirect(session.role === "admin" ? "/admin" : "/profile")
   }
+  res.sendFile(path.join(__dirname, "page", "login", "index.html"))
+})
+
+app.get("/profile", (req, res) => {
+  const session = getSession(req)
+  if (!session) {
+    return res.redirect("/login")
+  }
+  res.sendFile(path.join(__dirname, "page", "profile", "index.html"))
+})
+
+app.get("/admin", (req, res) => {
+  const session = getSession(req)
+  if (!session) {
+    return res.redirect("/login")
+  }
+  if (session.role !== "admin") {
+    return res.redirect("/profile")
+  }
+  res.sendFile(path.join(__dirname, "page", "admin", "index.html"))
+})
+
+// 404 fallback
+app.use((req, res) => {
+  sendErrorResponse(
+    req,
+    res,
+    404,
+    "Página no encontrada",
+    "La ruta solicitada no existe o ha sido movida."
+  )
+})
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("Server error:", err)
+  const status = err.status || 500
+  sendErrorResponse(
+    req,
+    res,
+    status,
+    status === 500 ? "Error interno del servidor" : "Error de solicitud",
+    err.message || "Ocurrió un problema al procesar la solicitud."
+  )
+})
+
+const startServer = () => {
+  const server = app.listen(PORT, HOST, () => {
+    console.log(chalk.bgHex("#0F172A").hex("#FFFFFF").bold(` Omni API running on http://${HOST}:${PORT} (${totalRoutes} modules) `))
+  })
+
+  process.on("SIGTERM", () => {
+    server.close(() => process.exit(0))
+  })
+
+  process.on("SIGINT", () => {
+    server.close(() => process.exit(0))
+  })
+
+  startDiscordBot()
 }
 
 startServer()

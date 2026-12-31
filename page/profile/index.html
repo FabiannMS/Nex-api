@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi perfil — OmniAPI</title>
+  <link rel="icon" href="/src/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css" />
+  <link rel="stylesheet" href="/assets/profile.css" />
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/omni-menus.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-link">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path class="brand-mark-ink" d="M16 3C8.82 3 3 8.82 3 16s5.82 13 13 13c4.64 0 8.71-2.43 11.01-6.09l-4.58-2.65A7.72 7.72 0 0 1 16 23.7c-4.25 0-7.7-3.45-7.7-7.7S11.75 8.3 16 8.3c2.88 0 5.39 1.58 6.72 3.92l4.58-2.65C25.03 5.65 20.82 3 16 3Z"/>
+          <rect class="brand-mark-accent" x="19" y="13.2" width="10" height="5.6" rx="2.8"/>
+        </svg>
+        <span>OmniAPI</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="/" class="nav-link hide-mobile">Inicio</a>
+        <a href="/docs" class="nav-link">Documentación</a>
+        <a href="/profile" class="nav-link active">Perfil</a>
+        <a href="/admin" id="adminNavLink" class="nav-link" style="display:none;">Panel Admin</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="cmd-trigger-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-trigger-label">Buscar</span>
+          <kbd class="cmd-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-main">
+    <div class="profile-layout">
+      <!-- Sticky Identity Rail -->
+      <aside class="profile-rail" aria-label="Resumen de perfil">
+        <div class="avatar-uploader">
+          <div class="avatar-circle" id="avatarCircle" aria-label="Foto de perfil"></div>
+          <button type="button" class="avatar-cam-btn" id="avatarPickBtn" title="Elegir foto de galería" aria-label="Elegir foto de perfil desde tu dispositivo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+          <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        </div>
+
+        <div class="profile-names">
+          <h1 id="profileDisplayName">Cargando...</h1>
+          <div class="profile-meta-line">
+            <span class="role-label" id="profileRoleLabel">—</span>
+            <span id="profileEmailLabel">—</span>
+          </div>
+        </div>
+
+        <div class="profile-avatar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="avatarPickTextBtn">Subir desde galería</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="avatarRemoveBtn" style="display:none;">Quitar foto</button>
+        </div>
+
+        <div class="profile-rail-links">
+          <a href="/support" class="rail-link">
+            <span>Centro de soporte</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Settings Column -->
+      <div class="profile-content">
+        <!-- Personal API Key Vault with 0/5 rotation limit -->
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <div>
+              <h2>Mi API Key</h2>
+              <p>Usa esta clave para autenticar tus solicitudes en OmniAPI.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="verifyKeyBtn">Verificar estado</button>
+              <span class="quota-counter" id="quotaCounter" aria-label="Cambios de API key utilizados">0/5</span>
+            </div>
+          </div>
+          <div class="profile-card-body">
+            <div class="apikey-display">
+              <code id="apiKeyText">••••••••••••</code>
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleKeyBtn">Mostrar</button>
+              <button type="button" class="btn btn-accent btn-sm" id="copyKeyBtn">Copiar</button>
+            </div>
+
+            <div class="verify-line" id="verifyStatusLine" style="display:none;"></div>
+
+            <div class="quota-box">
+              <div class="quota-top">
+                <span class="muted">Rotaciones permitidas</span>
+                <span class="muted mono" style="font-size:0.78rem;">Máximo 5 cambios</span>
+              </div>
+              <div class="quota-slots" id="quotaSlots" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="quota-track" style="display:none;">
+                <div class="quota-fill" id="quotaFill" style="width:0%;"></div>
+              </div>
+              <p class="hint-line" id="quotaHint">Puedes cambiar tu API key hasta 5 veces.</p>
+            </div>
+
+            <form id="rotateKeyForm" class="rotate-row">
+              <div class="field">
+                <label for="customKeyInput">Nueva clave personalizada (opcional)</label>
+                <div class="inline-input-group">
+                  <input id="customKeyInput" type="text" class="input mono" placeholder="Deja vacío para generar una clave automática" />
+                  <button type="button" id="genKeySuggestBtn" class="btn btn-secondary btn-sm">Sugerir</button>
+                </div>
+              </div>
+              <button type="submit" id="rotateKeyBtn" class="btn btn-primary">Cambiar API key</button>
+            </form>
+
+            <!-- Personal snippet preview -->
+            <div class="code-panel" id="profileSnippetPanel">
+              <div class="code-panel-head">
+                <div class="code-tabs" role="tablist">
+                  <button type="button" class="code-tab active" data-prof-lang="curl">cURL</button>
+                  <button type="button" class="code-tab" data-prof-lang="js">JavaScript</button>
+                  <button type="button" class="code-tab" data-prof-lang="py">Python</button>
+                </div>
+                <button type="button" class="copy-inline" id="copyProfSnippetBtn">Copiar</button>
+              </div>
+              <pre id="profSnippetCode"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Favorites & Recent Real Activity -->
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <div>
+              <h2>Favoritos y actividad reciente</h2>
+              <p>Acceso directo a tus endpoints guardados y últimas pruebas en este dispositivo.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearProfileHistoryBtn">Limpiar historial</button>
+          </div>
+          <div class="profile-card-body">
+            <div>
+              <h3 class="sub-card-title">Favoritos guardados</h3>
+              <div id="profileFavsList" class="mini-items-grid">
+                <p class="hint-line">Cargando...</p>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:18px;">
+              <h3 class="sub-card-title">Últimas pruebas</h3>
+              <div id="profileHistoryList" class="mini-history-list">
+                <p class="hint-line">Cargando...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Edit Name & Email -->
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <div>
+              <h2>Información personal</h2>
+              <p>Actualiza tu nombre visible y tu correo electrónico de acceso.</p>
+            </div>
+          </div>
+          <div class="profile-card-body">
+            <form id="profileForm" class="form-grid-2">
+              <div class="field">
+                <label for="nameInput">Nombre</label>
+                <input id="nameInput" type="text" class="input" required minlength="2" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="emailInput">Correo electrónico</label>
+                <input id="emailInput" type="email" class="input" required />
+              </div>
+              <div class="full">
+                <button type="submit" id="saveProfileBtn" class="btn btn-primary">Guardar cambios</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Change Password + real strength meter -->
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <div>
+              <h2>Seguridad y contraseña</h2>
+              <p>Actualiza tu contraseña de acceso cuando lo necesites.</p>
+            </div>
+          </div>
+          <div class="profile-card-body">
+            <form id="passwordForm" class="form-grid-2">
+              <div class="field full">
+                <label for="pwdCurrent">Contraseña actual</label>
+                <input id="pwdCurrent" type="password" class="input" autocomplete="current-password" required />
+              </div>
+              <div class="field">
+                <label for="pwdNew">Nueva contraseña</label>
+                <input id="pwdNew" type="password" class="input" autocomplete="new-password" minlength="6" required />
+                <div class="pwd-strength-wrap" id="pwdStrengthWrap">
+                  <div class="pwd-strength-bars" id="pwdStrengthBars">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <span class="hint-line" id="pwdStrengthLabel">Mínimo 6 caracteres</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pwdConfirm">Confirmar nueva contraseña</label>
+                <input id="pwdConfirm" type="password" class="input" autocomplete="new-password" minlength="6" required />
+              </div>
+              <div class="full">
+                <button type="submit" id="savePwdBtn" class="btn btn-secondary">Actualizar contraseña</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Interface preferences -->
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <div>
+              <h2>Preferencias de interfaz</h2>
+              <p>Configura el aspecto de OmniAPI en este dispositivo.</p>
+            </div>
+          </div>
+          <div class="profile-card-body">
+            <div class="pref-row">
+              <div>
+                <h3 class="sub-card-title" style="margin-bottom:2px;">Tema visual</h3>
+                <p class="hint-line">Alterna entre el modo claro Mineral y el modo oscuro Obsidian.</p>
+              </div>
+              <div class="seg-tabs" role="group" aria-label="Seleccionar tema">
+                <button type="button" class="seg-tab" data-set-theme="light">Claro</button>
+                <button type="button" class="seg-tab" data-set-theme="dark">Oscuro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" style="border-top:1px solid var(--border);">
+    <div class="container footer-inner">
+      <p>© 2026 - 2027 Veyrion &amp; Omni API. Todos los derechos reservados.</p>
+      <div class="footer-actions">
+        <div class="footer-contacts" aria-label="Canales de contacto">
+          <a href="mailto:fedezyljx@gmail.com" class="contact-icon-btn" aria-label="Contactar por correo electrónico" title="Correo electrónico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+          <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-icon-btn whatsapp" aria-label="Contactar por WhatsApp" title="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/profile.js"></script>
+</body>
+</html>
