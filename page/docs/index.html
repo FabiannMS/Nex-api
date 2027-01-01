@@ -4,30 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentación — OmniAPI</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2309090B'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23FAFAFA'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%2310B981'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2308090A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F5F6F8'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%23E06D44'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/omni.css?v=20261231b" />
-  <link rel="stylesheet" href="/assets/docs.css?v=20261231b" />
-  <script src="/assets/theme.js?v=20261231b"></script>
-  <script src="/assets/omni-menus.js?v=20261231b"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css?v=20270101i" />
+  <link rel="stylesheet" href="/assets/docs.css?v=20270101i" />
+  <script src="/assets/theme.js?v=20270101b"></script>
+  <script src="/assets/omni-menus.js?v=20270101i"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button type="button" class="icon-btn mobile-menu-btn" id="mobileSidebarBtn" aria-label="Mostrar categorías">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <a href="/" class="brand-link">
+  <div class="docs-intro-overlay" id="docsIntroOverlay" aria-hidden="true">
+    <div class="docs-intro-stage">
+      <div class="docs-intro-halo">
+        <span class="docs-intro-ring docs-intro-ring-outer"></span>
+        <span class="docs-intro-ring docs-intro-ring-inner"></span>
+        <div class="docs-intro-emblem">
           <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <path class="brand-mark-ink" d="M16 3C8.82 3 3 8.82 3 16s5.82 13 13 13c4.64 0 8.71-2.43 11.01-6.09l-4.58-2.65A7.72 7.72 0 0 1 16 23.7c-4.25 0-7.7-3.45-7.7-7.7S11.75 8.3 16 8.3c2.88 0 5.39 1.58 6.72 3.92l4.58-2.65C25.03 5.65 20.82 3 16 3Z"/>
             <rect class="brand-mark-accent" x="19" y="13.2" width="10" height="5.6" rx="2.8"/>
           </svg>
-          <span>OmniAPI</span>
-        </a>
+        </div>
       </div>
+      <div class="docs-intro-copy">
+        <strong>OmniAPI</strong>
+        <span>Documentación REST</span>
+      </div>
+      <div class="docs-intro-bar"><span class="docs-intro-bar-fill"></span></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-link">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path class="brand-mark-ink" d="M16 3C8.82 3 3 8.82 3 16s5.82 13 13 13c4.64 0 8.71-2.43 11.01-6.09l-4.58-2.65A7.72 7.72 0 0 1 16 23.7c-4.25 0-7.7-3.45-7.7-7.7S11.75 8.3 16 8.3c2.88 0 5.39 1.58 6.72 3.92l4.58-2.65C25.03 5.65 20.82 3 16 3Z"/>
+          <rect class="brand-mark-accent" x="19" y="13.2" width="10" height="5.6" rx="2.8"/>
+        </svg>
+        <span>OmniAPI</span>
+      </a>
 
       <div class="topbar-actions" id="docsHeaderActions">
         <button type="button" class="icon-btn" data-open-palette aria-label="Buscar rápido (Ctrl+K)" title="Buscar (Ctrl+K)">
@@ -46,31 +61,6 @@
   </header>
 
   <div class="docs-shell">
-    <aside class="docs-sidebar" id="docsSidebar" aria-label="Categorías de la API">
-      <div class="sidebar-search">
-        <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" id="docsSearch" class="input" placeholder="Buscar endpoint..." aria-label="Buscar endpoint" />
-      </div>
-
-      <div class="sidebar-scroll-area">
-        <button type="button" class="sidebar-group-trigger" id="openCatSheetBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="categorySheetBackdrop">
-          <span class="sidebar-group-trigger-left">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            <span>Categorías</span>
-          </span>
-          <span class="sidebar-trigger-meta">
-            <span class="mono" id="catSheetCountBadge">0</span>
-            <svg class="chevron-up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-          </span>
-        </button>
-        <nav class="sidebar-nav" id="sidebarNav"></nav>
-      </div>
-
-      <p class="sidebar-copyright">
-        © 2026 - 2027 Veyrion &amp; Omni API.
-      </p>
-    </aside>
-
     <main class="docs-main">
       <div class="docs-header">
         <div>
@@ -87,6 +77,18 @@
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="toggleAllJsonBtn">Expandir JSON</button>
         </div>
+      </div>
+
+      <div class="docs-toolbar" role="region" aria-label="Buscar y explorar categorías">
+        <div class="docs-search-wrap">
+          <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="docsSearch" class="input" placeholder="Buscar endpoint o ruta..." aria-label="Buscar endpoint" />
+        </div>
+        <button type="button" class="docs-cat-trigger" id="openCatSheetBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="categorySheetBackdrop">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Categorías</span>
+          <span class="mono docs-cat-count" id="catSheetCountBadge">0</span>
+        </button>
       </div>
 
       <div class="auth-callout" id="authCallout">
@@ -108,15 +110,76 @@
               <p>Resumen real de solicitudes por categoría y tiempos de respuesta.</p>
             </div>
             <div class="activity-clock-readout" aria-label="Hora y fecha actual">
-              <span class="activity-clock-time" id="docsClockTime">--:--:--</span>
-              <span class="activity-clock-date" id="docsClockDate">Cargando fecha...</span>
+              <span class="activity-clock-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              <div class="activity-clock-meta">
+                <span class="activity-clock-time tabular" id="docsClockTime">--:--:--</span>
+                <span class="activity-clock-date" id="docsClockDate">Cargando fecha...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="time-bars-grid" aria-label="Barras de progreso de hora, minutos y segundos">
+            <div class="time-bar-card">
+              <div class="time-bar-head">
+                <span class="time-bar-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 1.5"/></svg>
+                  <span>Horas</span>
+                </span>
+                <span class="time-bar-value tabular" id="docsHourBarVal">00 / 24 h</span>
+              </div>
+              <div class="time-bar-track" role="progressbar" aria-label="Progreso de horas del día" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="docsHourBarTrack">
+                <div class="time-bar-fill" id="docsHourBarFill"></div>
+                <div class="time-bar-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+              <div class="time-bar-foot">
+                <span id="docsHourBarSub">Progreso del día</span>
+                <span class="tabular" id="docsHourBarPct">0%</span>
+              </div>
+            </div>
+
+            <div class="time-bar-card">
+              <div class="time-bar-head">
+                <span class="time-bar-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg>
+                  <span>Minutos</span>
+                </span>
+                <span class="time-bar-value tabular" id="docsMinuteBarVal">00 / 60 min</span>
+              </div>
+              <div class="time-bar-track" role="progressbar" aria-label="Progreso de minutos de la hora" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="docsMinuteBarTrack">
+                <div class="time-bar-fill" id="docsMinuteBarFill"></div>
+                <div class="time-bar-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+              <div class="time-bar-foot">
+                <span>Progreso de la hora</span>
+                <span class="tabular" id="docsMinuteBarPct">0%</span>
+              </div>
+            </div>
+
+            <div class="time-bar-card">
+              <div class="time-bar-head">
+                <span class="time-bar-label">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h2l2-5 4 10 2-5h4"/></svg>
+                  <span>Segundos</span>
+                </span>
+                <span class="time-bar-value tabular" id="docsSecondBarVal">00 / 60 seg</span>
+              </div>
+              <div class="time-bar-track" role="progressbar" aria-label="Progreso de segundos del minuto" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="docsSecondBarTrack">
+                <div class="time-bar-fill is-second" id="docsSecondBarFill"></div>
+                <div class="time-bar-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+              <div class="time-bar-foot">
+                <span>Pulso del minuto</span>
+                <span class="tabular" id="docsSecondBarPct">0%</span>
+              </div>
             </div>
           </div>
 
           <div class="activity-metrics-row">
             <div class="activity-tile">
               <span class="activity-tile-label">Tiempo activo</span>
-              <span class="activity-tile-val accent" id="docsUptime">00h 00m 00s</span>
+              <span class="activity-tile-val accent tabular" id="docsUptime">00h 00m 00s</span>
               <span class="activity-tile-sub">Horas · min · seg</span>
             </div>
             <div class="activity-tile">
@@ -242,7 +305,7 @@
 
   <!-- History Drawer -->
   <div class="drawer-backdrop" id="historyBackdrop" role="dialog" aria-modal="true" aria-label="Historial de pruebas">
-    <div class="drawer" style="width:min(440px,100vw);">
+    <div class="drawer" style="width:min(440px,100%);">
       <div class="drawer-head">
         <div>
           <h3>Historial de pruebas</h3>
@@ -260,7 +323,7 @@
 
   <!-- Notifications Drawer -->
   <div class="drawer-backdrop" id="notifBackdrop" role="dialog" aria-modal="true" aria-label="Avisos de la plataforma">
-    <div class="drawer" style="width:min(420px,100vw);">
+    <div class="drawer" style="width:min(420px,100%);">
       <div class="drawer-head">
         <div>
           <h3>Avisos y novedades</h3>
@@ -302,6 +365,6 @@
     <span>Categorías</span>
   </button>
 
-  <script src="/assets/docs.js?v=20261231b"></script>
+  <script src="/assets/docs.js?v=20270101f"></script>
 </body>
 </html>

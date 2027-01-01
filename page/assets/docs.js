@@ -1,4 +1,34 @@
 (function () {
+  const introEl = document.getElementById("docsIntroOverlay")
+  if (introEl) {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let closed = false
+    const dismissIntro = () => {
+      if (closed) return
+      closed = true
+      introEl.classList.add("is-leaving")
+      setTimeout(() => {
+        try { introEl.remove() } catch {}
+      }, 460)
+    }
+    if (prefersReduced) {
+      dismissIntro()
+    } else {
+      const timer = setTimeout(dismissIntro, 980)
+      introEl.addEventListener("click", () => {
+        clearTimeout(timer)
+        dismissIntro()
+      })
+      document.addEventListener("keydown", function onIntroKey(e) {
+        if (e.key === "Escape") {
+          clearTimeout(timer)
+          dismissIntro()
+          document.removeEventListener("keydown", onIntroKey)
+        }
+      })
+    }
+  }
+
   let settings = null
   let notifications = []
   let statusFilter = "all"
@@ -339,7 +369,6 @@
   }
 
   function renderSidebar(categories) {
-    els.sidebarNav.innerHTML = ""
     if (els.catSheetCountBadge) {
       els.catSheetCountBadge.textContent = categories.length
     }
@@ -347,38 +376,49 @@
       const totalRoutes = categories.reduce((sum, c) => sum + (c.items?.length || 0), 0)
       els.catSheetSubtitle.textContent = `${categories.length} categorías · ${totalRoutes} rutas disponibles`
     }
-    categories.forEach((cat) => {
-      const slug = slugify(cat.name)
-      const a = document.createElement("a")
-      a.href = `#${slug}`
-      a.className = "sidebar-link"
-      a.dataset.catSlug = slug
-      const label = document.createElement("span")
-      label.textContent = cat.name
-      const count = document.createElement("span")
-      count.className = "sidebar-count"
-      count.textContent = cat.items?.length || 0
-      a.appendChild(label)
-      a.appendChild(count)
-      a.addEventListener("click", (e) => {
-        e.preventDefault()
-        activeCategorySlug = slug
-        highlightActiveCategory()
-        els.sidebar.classList.remove("open")
-        const target = document.getElementById(slug)
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" })
-        }
+    if (els.sidebarNav) {
+      els.sidebarNav.innerHTML = ""
+      categories.forEach((cat) => {
+        const slug = slugify(cat.name)
+        const a = document.createElement("a")
+        a.href = `#${slug}`
+        a.className = "sidebar-link"
+        a.dataset.catSlug = slug
+        const left = document.createElement("span")
+        left.className = "sidebar-link-left"
+        const iconWrap = document.createElement("span")
+        iconWrap.className = "sidebar-cat-icon"
+        iconWrap.setAttribute("aria-hidden", "true")
+        iconWrap.innerHTML = window.OmniUI?.getCategoryIcon ? window.OmniUI.getCategoryIcon(cat.name, 14) : ""
+        const label = document.createElement("span")
+        label.textContent = cat.name
+        left.append(iconWrap, label)
+        const count = document.createElement("span")
+        count.className = "sidebar-count"
+        count.textContent = cat.items?.length || 0
+        a.append(left, count)
+        a.addEventListener("click", (e) => {
+          e.preventDefault()
+          activeCategorySlug = slug
+          highlightActiveCategory()
+          els.sidebar?.classList.remove("open")
+          const target = document.getElementById(slug)
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        })
+        els.sidebarNav.appendChild(a)
       })
-      els.sidebarNav.appendChild(a)
-    })
+    }
     renderCategorySheet(categories)
   }
 
   function highlightActiveCategory() {
-    els.sidebarNav.querySelectorAll(".sidebar-link").forEach((el) => {
-      el.classList.toggle("active", el.dataset.catSlug === activeCategorySlug)
-    })
+    if (els.sidebarNav) {
+      els.sidebarNav.querySelectorAll(".sidebar-link").forEach((el) => {
+        el.classList.toggle("active", el.dataset.catSlug === activeCategorySlug)
+      })
+    }
     if (els.catSheetList) {
       els.catSheetList.querySelectorAll(".sheet-cat-btn").forEach((el) => {
         el.classList.toggle("active", el.dataset.catSlug === activeCategorySlug)
@@ -409,20 +449,30 @@
       btn.dataset.catSlug = slug
       btn.style.transitionDelay = `${Math.min(idx * 35, 210)}ms`
 
+      const left = document.createElement("div")
+      left.className = "sheet-cat-left"
+      const iconBox = document.createElement("span")
+      iconBox.className = "sheet-cat-icon"
+      iconBox.setAttribute("aria-hidden", "true")
+      iconBox.innerHTML = window.OmniUI?.getCategoryIcon ? window.OmniUI.getCategoryIcon(cat.name, 16) : ""
+
       const info = document.createElement("div")
       info.className = "sheet-cat-info"
       const title = document.createElement("strong")
       title.textContent = cat.name
       const sub = document.createElement("span")
-      const sample = cat.items?.[0]
-      sub.textContent = sample ? sample.name : "Ver endpoints"
+      const catItems = cat.items || []
+      const readyN = catItems.filter((i) => (i.status || "ready") === "ready").length
+      const sample = catItems[0]
+      sub.textContent = sample ? `${readyN}/${catItems.length} listas · ${sample.name}` : "Ver endpoints"
       info.append(title, sub)
+      left.append(iconBox, info)
 
       const count = document.createElement("span")
       count.className = "sheet-cat-count"
-      count.textContent = cat.items?.length || 0
+      count.textContent = catItems.length
 
-      btn.append(info, count)
+      btn.append(left, count)
       btn.addEventListener("click", () => {
         activeCategorySlug = slug
         highlightActiveCategory()
@@ -438,7 +488,7 @@
 
   function openCategorySheet() {
     if (!els.catSheetBackdrop) return
-    els.sidebar.classList.remove("open")
+    els.sidebar?.classList.remove("open")
     renderCategorySheet(settings?.categories || [])
     els.catSheetBackdrop.classList.add("open")
     els.catSheetBackdrop.setAttribute("aria-hidden", "false")
@@ -456,7 +506,7 @@
 
   function renderEndpoints() {
     const categories = Array.isArray(settings?.categories) ? settings.categories : []
-    const q = (els.search.value || "").trim().toLowerCase()
+    const q = (els.search?.value || "").trim().toLowerCase()
     els.content.innerHTML = ""
 
     let renderedCount = 0
@@ -482,20 +532,58 @@
       if (items.length === 0) return
       renderedCount += items.length
 
+      const catSlug = slugify(cat.name)
       const section = document.createElement("section")
       section.className = "cat-section reveal"
-      section.id = slugify(cat.name)
+      section.id = catSlug
 
-      const head = document.createElement("div")
+      const allItems = cat.items || []
+      const readyCount = items.filter((i) => (i.status || "ready") === "ready").length
+      const statCat = Array.isArray(liveStats?.categories)
+        ? liveStats.categories.find((c) => c.name === cat.name)
+        : null
+
+      const head = document.createElement("button")
+      head.type = "button"
       head.className = "cat-section-head"
+      head.setAttribute("aria-expanded", "true")
+
+      const headLeft = document.createElement("div")
+      headLeft.className = "cat-head-left"
+      const iconBox = document.createElement("span")
+      iconBox.className = "cat-head-icon"
+      iconBox.setAttribute("aria-hidden", "true")
+      iconBox.innerHTML = window.OmniUI?.getCategoryIcon ? window.OmniUI.getCategoryIcon(cat.name, 17) : ""
+
+      const textWrap = document.createElement("div")
+      textWrap.className = "cat-head-text"
       const h2 = document.createElement("h2")
       h2.textContent = cat.name
+      const sub = document.createElement("span")
+      sub.className = "cat-head-sub"
+      const subParts = [`${readyCount}/${items.length} operativas`]
+      if (statCat && Number(statCat.uses || 0) > 0) subParts.push(`${statCat.uses} ${statCat.uses === 1 ? "uso" : "usos"}`)
+      if (allItems.length !== items.length) subParts.push(`filtradas de ${allItems.length}`)
+      sub.textContent = subParts.join(" · ")
+      textWrap.append(h2, sub)
+      headLeft.append(iconBox, textWrap)
+
+      const headRight = document.createElement("div")
+      headRight.className = "cat-head-right"
       const cnt = document.createElement("span")
-      cnt.className = "muted mono"
-      cnt.style.fontSize = "0.78rem"
+      cnt.className = "cat-count-pill"
       cnt.textContent = `${items.length} ${items.length === 1 ? "ruta" : "rutas"}`
-      head.appendChild(h2)
-      head.appendChild(cnt)
+      const chev = document.createElement("span")
+      chev.className = "cat-collapse-chevron"
+      chev.setAttribute("aria-hidden", "true")
+      chev.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+      headRight.append(cnt, chev)
+
+      head.append(headLeft, headRight)
+      head.addEventListener("click", () => {
+        const collapsed = section.classList.toggle("collapsed")
+        head.setAttribute("aria-expanded", String(!collapsed))
+      })
       section.appendChild(head)
 
       const list = document.createElement("div")
@@ -1022,7 +1110,7 @@
   }
 
   // Events
-  els.search.addEventListener("input", renderEndpoints)
+  els.search?.addEventListener("input", renderEndpoints)
   document.querySelectorAll(".filter-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"))
@@ -1054,7 +1142,7 @@
     }
   })
 
-  if (els.mobileBtn) {
+  if (els.mobileBtn && els.sidebar) {
     els.mobileBtn.addEventListener("click", (e) => {
       e.stopPropagation()
       els.sidebar.classList.toggle("open")
@@ -1062,16 +1150,18 @@
   }
 
   // Close mobile sidebar when clicking anywhere outside it
-  document.addEventListener("click", (e) => {
-    if (
-      els.sidebar.classList.contains("open") &&
-      !els.sidebar.contains(e.target) &&
-      e.target !== els.mobileBtn &&
-      !els.mobileBtn?.contains(e.target)
-    ) {
-      els.sidebar.classList.remove("open")
-    }
-  })
+  if (els.sidebar) {
+    document.addEventListener("click", (e) => {
+      if (
+        els.sidebar.classList.contains("open") &&
+        !els.sidebar.contains(e.target) &&
+        e.target !== els.mobileBtn &&
+        !els.mobileBtn?.contains(e.target)
+      ) {
+        els.sidebar.classList.remove("open")
+      }
+    })
+  }
 
   // Bottom-up Category Sheet events
   if (els.openCatSheetBtn) {
@@ -1110,7 +1200,7 @@
       }
       if (els.notifBackdrop.classList.contains("open")) els.notifBackdrop.classList.remove("open")
       if (els.historyBackdrop?.classList.contains("open")) els.historyBackdrop.classList.remove("open")
-      els.sidebar.classList.remove("open")
+      els.sidebar?.classList.remove("open")
     }
   })
 
@@ -1236,7 +1326,8 @@
         const label = document.createElement("span")
         label.textContent = session.user.name || "Perfil"
         chip.appendChild(label)
-        els.headerActions.appendChild(chip)
+        const menuTrigger = els.headerActions.querySelector("#omniDrawerOpenBtn")
+        els.headerActions.insertBefore(chip, menuTrigger || null)
 
         try {
           const pRes = await fetch("/api/profile", { credentials: "same-origin" }).then((r) => r.json())
@@ -1307,6 +1398,32 @@
       els.content.innerHTML = '<div class="empty-state"><p>No se pudo cargar la documentación.</p></div>'
     })
 
+  const lastBarVals = { h: -1, m: -1, s: -1 }
+
+  function updateTimeBar(key, raw, max, pct, labelText) {
+    const valEl = document.getElementById(`docs${key}BarVal`)
+    const pctEl = document.getElementById(`docs${key}BarPct`)
+    const fillEl = document.getElementById(`docs${key}BarFill`)
+    const trackEl = document.getElementById(`docs${key}BarTrack`)
+    if (valEl) valEl.textContent = labelText
+    const roundedPct = Math.round(pct)
+    if (pctEl) pctEl.textContent = `${roundedPct}%`
+    if (trackEl) trackEl.setAttribute("aria-valuenow", String(raw))
+    if (fillEl) {
+      const k = key[0].toLowerCase()
+      const wrapped = lastBarVals[k] !== -1 && raw < lastBarVals[k]
+      lastBarVals[k] = raw
+      if (wrapped) {
+        fillEl.classList.add("no-anim")
+        fillEl.style.width = `${pct.toFixed(2)}%`
+        void fillEl.offsetWidth
+        fillEl.classList.remove("no-anim")
+      } else {
+        fillEl.style.width = `${pct.toFixed(2)}%`
+      }
+    }
+  }
+
   function tickDocsClock() {
     if (!window.OmniStats) return
     const now = new Date()
@@ -1314,6 +1431,15 @@
     const dateEl = document.getElementById("docsClockDate")
     if (clockEl) clockEl.textContent = window.OmniStats.formatClock(now)
     if (dateEl) dateEl.textContent = window.OmniStats.formatDateLong(now)
+
+    const h = now.getHours()
+    const m = now.getMinutes()
+    const s = now.getSeconds()
+    const pad2 = (n) => String(n).padStart(2, "0")
+    updateTimeBar("Hour", h, 24, ((h + m / 60 + s / 3600) / 24) * 100, `${pad2(h)} / 24 h`)
+    updateTimeBar("Minute", m, 60, ((m + s / 60) / 60) * 100, `${pad2(m)} / 60 min`)
+    updateTimeBar("Second", s, 60, (s / 60) * 100, `${pad2(s)} / 60 seg`)
+
     if (uptimeSyncedAt > 0) {
       const elapsed = Math.floor((Date.now() - uptimeSyncedAt) / 1000)
       const upEl = document.getElementById("docsUptime")
@@ -1352,7 +1478,13 @@
         const meta = document.createElement("div")
         meta.className = "activity-bar-meta"
         const name = document.createElement("strong")
-        name.textContent = c.name
+        const barIcon = document.createElement("span")
+        barIcon.className = "activity-bar-cat-icon"
+        barIcon.setAttribute("aria-hidden", "true")
+        barIcon.innerHTML = window.OmniUI?.getCategoryIcon ? window.OmniUI.getCategoryIcon(c.name, 14) : ""
+        const nameText = document.createElement("span")
+        nameText.textContent = c.name
+        name.append(barIcon, nameText)
         const info = document.createElement("span")
         const parts = [`${c.uses || 0} ${c.uses === 1 ? "uso" : "usos"}`]
         if (c.avgMs !== null) parts.push(`${c.avgMs} ms`)

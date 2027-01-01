@@ -86,7 +86,10 @@ function renderFavoritesAndHistory() {
         code.textContent = basePath
         const arr = document.createElement("span")
         arr.style.color = "var(--accent)"
-        arr.textContent = "→"
+        arr.style.display = "inline-flex"
+        arr.style.alignItems = "center"
+        arr.setAttribute("aria-hidden", "true")
+        arr.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
         a.append(code, arr)
         els.profileFavsList.appendChild(a)
       })

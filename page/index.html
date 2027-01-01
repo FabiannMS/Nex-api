@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OmniAPI — Infraestructura REST precisa y unificada</title>
   <meta name="description" content="Plataforma REST unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2309090B'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23FAFAFA'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%2310B981'/%3E%3C/svg%3E" type="image/svg+xml" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2308090A'/%3E%3Cpath d='M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10c3.57 0 6.7-1.87 8.47-4.68l-3.52-2.04A5.94 5.94 0 0 1 16 21.92a5.92 5.92 0 1 1 5.17-8.82l3.52-2.04C22.94 8.04 19.7 6 16 6Z' fill='%23F5F6F8'/%3E%3Crect x='18.2' y='13.85' width='7.8' height='4.3' rx='2.15' fill='%23E06D44'/%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/omni.css?v=20261231b" />
-  <script src="/assets/theme.js?v=20261231b"></script>
-  <script src="/assets/omni-menus.js?v=20261231b"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/omni.css?v=20270101i" />
+  <script src="/assets/theme.js?v=20270101b"></script>
+  <script src="/assets/omni-menus.js?v=20270101i"></script>
 </head>
 <body>
   <header class="topbar">
@@ -25,8 +25,8 @@
       </a>
 
       <div class="topbar-actions" id="headerActions">
-        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar en OmniAPI (Ctrl+K)" title="Buscar (Ctrl+K)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema"></button>
         <a href="/login" id="authCta" class="btn btn-primary btn-sm">Acceder</a>
@@ -35,24 +35,23 @@
   </header>
 
   <main>
-    <!-- Hero with Live Interactive Request Console (zero photos, dashboard-grade) -->
     <section class="hero">
       <div class="container">
         <div class="hero-grid">
           <div class="hero-copy">
             <p class="hero-kicker hero-enter">
               <strong id="heroCreator">Veyrion</strong>
-              <span aria-hidden="true">·</span>
-              <span id="heroVersion" class="mono">v1.0.0</span>
-              <span aria-hidden="true">·</span>
-              <span id="heroStatus">Operativo</span>
+              <span aria-hidden="true">/</span>
+              <span id="heroVersion">v1.0.0</span>
+              <span aria-hidden="true">/</span>
+              <span id="heroStatus" class="hero-status-text">Operativo</span>
             </p>
             <h1 class="hero-title hero-enter hero-enter-delay-1" id="heroTitle">Infraestructura REST precisa y unificada</h1>
             <p class="hero-subtitle hero-enter hero-enter-delay-2" id="heroDescription">
-              Plataforma REST unificada con documentación interactiva, pruebas en tiempo real y control de acceso por API key.
+              Documentación interactiva, pruebas en vivo y control de acceso por API key desde una sola interfaz.
             </p>
             <div class="hero-actions hero-enter hero-enter-delay-3">
-              <a href="/docs" class="btn btn-accent btn-lg">Explorar documentación</a>
+              <a href="/docs" class="btn btn-primary btn-lg">Ver documentación</a>
               <a href="/login?mode=register" id="heroAuthBtn" class="btn btn-secondary btn-lg">Crear cuenta</a>
             </div>
             <div class="hero-base-url hero-enter hero-enter-delay-3" aria-label="URL base de la API">
@@ -72,8 +71,8 @@
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <div class="hero-req-nav" aria-label="Cambiar endpoint de ejemplo">
-                  <button type="button" class="hero-req-nav-btn" id="heroEpPrev" aria-label="Endpoint anterior">‹</button>
-                  <button type="button" class="hero-req-nav-btn" id="heroEpNext" aria-label="Siguiente endpoint">›</button>
+                  <button type="button" class="hero-req-nav-btn" id="heroEpPrev" aria-label="Endpoint anterior"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <button type="button" class="hero-req-nav-btn" id="heroEpNext" aria-label="Siguiente endpoint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
                 </div>
                 <button type="button" class="copy-inline" id="workbenchCopyBtn">Copiar</button>
               </div>
@@ -84,12 +83,11 @@
                 <strong id="workbenchTitle">OmniAPI</strong>
                 <span id="workbenchMeta">Consultando catálogo...</span>
               </div>
-              <a href="/docs" id="workbenchTryLink">Probar en vivo →</a>
+              <a href="/docs" id="workbenchTryLink" style="display:inline-flex;align-items:center;gap:4px;">Probar<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
             </div>
           </div>
         </div>
 
-        <!-- 4-Column Live Metrics Strip -->
         <div class="metrics-strip reveal">
           <div class="metric-item">
             <div class="metric-value tabular" id="homeUsesTotal">0</div>
@@ -111,19 +109,13 @@
       </div>
     </section>
 
-    <!-- Clickable Real Category Marquee Ribbon -->
-    <div class="api-marquee-bar" id="apiMarqueeBar" aria-label="Categorías disponibles" style="display:none;">
-      <div class="api-marquee-track" id="apiMarqueeTrack"></div>
-    </div>
-
-    <!-- Interactive Category Catalog -->
     <section id="categorias" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <p class="section-eyebrow">Catálogo</p>
             <h2>Servicios por categoría</h2>
-            <p>Filtra y accede directamente a cada grupo de endpoints en la documentación.</p>
+            <p>Accede directamente a cada grupo de endpoints dentro de la documentación.</p>
           </div>
         </div>
 
@@ -150,187 +142,74 @@
       </div>
     </section>
 
-    <!-- 2-Column Duo Panel: Salud del sistema + Actividad y reloj en vivo -->
     <section id="estado" class="section">
       <div class="container">
-        <div class="duo-grid reveal">
-          <section class="dash-panel" aria-label="Salud del sistema">
-            <div class="dash-panel-head">
-              <h3>Salud del sistema</h3>
-              <span class="health-status-text" id="healthGlobalStatus">Operativo</span>
-            </div>
-            <div class="health-list" id="homeHealthList">
-              <p class="muted" style="font-size:0.86rem;">Cargando estado por categoría...</p>
-            </div>
-          </section>
+        <div class="section-head reveal">
+          <div>
+            <p class="section-eyebrow">Estado</p>
+            <h2>Disponibilidad del sistema</h2>
+            <p>Métricas reales por categoría y tiempo de respuesta promedio.</p>
+          </div>
+          <span class="health-status-text" id="healthGlobalStatus">Operativo</span>
+        </div>
 
-          <section class="dash-panel" id="actividad" aria-label="Actividad y métricas en vivo">
-            <div class="dash-panel-head">
-              <div>
-                <h3>Uso y tiempo en vivo</h3>
-                <p style="font-size:0.82rem;color:var(--muted);margin-top:2px;" id="homeLastReq">Sin solicitudes aún</p>
-              </div>
-              <div class="activity-clock-readout" aria-label="Hora y fecha actual">
-                <span class="activity-clock-time" id="homeClockTime" style="font-size:1.45rem;">--:--:--</span>
-                <span class="activity-clock-date" id="homeClockDate">—</span>
-              </div>
+        <div class="status-table-wrap reveal">
+          <div class="status-table-head">
+            <h3 id="homeLastReq">Sin solicitudes aún</h3>
+            <div class="status-summary-metrics">
+              <span>Operativos <strong id="healthReadyPct">—</strong></span>
+              <span>Éxito <strong id="healthSuccessPct">—</strong></span>
+              <span>Latencia <strong id="healthSpeedPct">—</strong></span>
             </div>
-
-            <div class="health-meters-strip" style="grid-template-columns:1fr;padding:20px 24px;gap:16px;" aria-label="Indicadores de rendimiento reales">
-              <div class="health-meter">
-                <div class="health-meter-head">
-                  <span>Endpoints operativos</span>
-                  <strong id="healthReadyPct">—</strong>
-                </div>
-                <div class="health-bar-track" aria-hidden="true">
-                  <div class="health-bar-fill is-success" id="healthReadyBar"></div>
-                </div>
-              </div>
-              <div class="health-meter">
-                <div class="health-meter-head">
-                  <span>Tasa de éxito</span>
-                  <strong id="healthSuccessPct">—</strong>
-                </div>
-                <div class="health-bar-track" aria-hidden="true">
-                  <div class="health-bar-fill" id="healthSuccessBar"></div>
-                </div>
-              </div>
-              <div class="health-meter">
-                <div class="health-meter-head">
-                  <span>Eficiencia de respuesta</span>
-                  <strong id="healthSpeedPct">—</strong>
-                </div>
-                <div class="health-bar-track" aria-hidden="true">
-                  <div class="health-bar-fill is-signal" id="healthSpeedBar"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="usage-stacked-wrap" style="padding:20px 24px 24px;">
-              <div class="usage-stacked-head">
-                <strong id="stackedTitle">Proporción por categoría</strong>
-                <span id="stackedSub">Calculando...</span>
-              </div>
-              <div class="usage-stacked-bar" id="usageStackedBar" role="img" aria-label="Distribución proporcional de categorías"></div>
-              <div class="usage-legend" id="usageStackedLegend"></div>
-            </div>
-          </section>
+          </div>
+          <div class="health-list" id="homeHealthList">
+            <p class="muted" style="font-size:0.86rem;padding:20px 22px;">Cargando estado por categoría...</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Real Notices (shown only if published in /api/notifications) -->
     <section id="novedadesSection" class="section" style="display:none;">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <p class="section-eyebrow">Novedades</p>
             <h2>Avisos de la plataforma</h2>
-            <p>Actualizaciones publicadas directamente desde el panel de administración de OmniAPI.</p>
           </div>
         </div>
         <div class="notices-list" id="homeNoticesList"></div>
       </div>
     </section>
 
-    <!-- Compact 2x2 Features Grid (zero fluff, zero photos) -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <p class="section-eyebrow">Capacidades</p>
-            <h2>Diseñada para integrar rápido</h2>
-            <p>Todo lo necesario para conectar bots, aplicaciones web y automatizaciones desde una sola API.</p>
-          </div>
-        </div>
-        <div class="features-grid-2x2 reveal">
-          <article class="feat-cell">
-            <span class="feat-icon-box" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-            </span>
-            <h3>Control por API key</h3>
-            <p>Administra tu clave personal desde el perfil, revísala cuando quieras y rótala hasta 5 veces con seguridad.</p>
-          </article>
-          <article class="feat-cell">
-            <span class="feat-icon-box" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            </span>
-            <h3>Playground en vivo</h3>
-            <p>Prueba cualquier endpoint directamente desde Documentación y copia ejemplos listos en cURL, JS, Python o Axios.</p>
-          </article>
-          <article class="feat-cell">
-            <span class="feat-icon-box" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </span>
-            <h3>Rutas unificadas</h3>
-            <p>Inteligencia artificial, búsqueda, descargas, anime y utilidades bajo una misma estructura JSON consistente.</p>
-          </article>
-          <article class="feat-cell">
-            <span class="feat-icon-box" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-            </span>
-            <h3>Soporte directo</h3>
-            <p>Atención rápida por correo o WhatsApp desde la sección de Soporte para resolver dudas de integración.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2-Column Balanced FAQ -->
-    <section id="faq" class="section">
+    <section id="faq" class="section" style="border-bottom:none;">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <p class="section-eyebrow">Ayuda</p>
             <h2>Preguntas frecuentes</h2>
-            <p>Respuestas rápidas sobre tu cuenta, tu API key y el uso de OmniAPI.</p>
           </div>
         </div>
-        <div class="faq-panel-grid reveal">
-          <div class="faq-col">
-            <details class="faq-item">
-              <summary>¿Cómo obtengo mi API key?</summary>
-              <div class="faq-body">Regístrate gratis desde la sección de Acceso. Una vez dentro de tu perfil encontrarás tu clave lista para copiar y usar.</div>
-            </details>
-            <details class="faq-item">
-              <summary>¿Puedo usarla en bots o apps web?</summary>
-              <div class="faq-body">Sí. Funciona desde cualquier lenguaje o plataforma (WhatsApp, Telegram, Discord, Node.js, Python, web) mediante peticiones HTTP estándar.</div>
-            </details>
-            <details class="faq-item">
-              <summary>¿Cuántas veces puedo rotar mi clave?</summary>
-              <div class="faq-body">Desde tu perfil puedes generar o personalizar una nueva API key hasta un máximo de 5 cambios por cuenta.</div>
-            </details>
-          </div>
-          <div class="faq-col">
-            <details class="faq-item">
-              <summary>¿Qué significa el código HTTP 429?</summary>
-              <div class="faq-body">Indica que alcanzaste el límite temporal de solicitudes por minuto. Espera unos segundos antes de volver a consultar.</div>
-            </details>
-            <details class="faq-item">
-              <summary>¿Cómo protejo mi clave personal?</summary>
-              <div class="faq-body">Guárdala en variables de entorno (.env), no la subas a repositorios públicos y rótala desde tu perfil si necesitas renovarla.</div>
-            </details>
-            <details class="faq-item">
-              <summary>¿Cómo contacto con soporte?</summary>
-              <div class="faq-body">Escríbenos a <strong>fedezyljx@gmail.com</strong> o por WhatsApp al <strong>+54 6242-4280</strong> desde la página de <a href="/support" style="color:var(--accent);font-weight:600;">Soporte</a>.</div>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Clean CTA Band -->
-    <section class="section" style="border-bottom:none;">
-      <div class="container">
-        <div class="cta-band reveal">
-          <div>
-            <h2>Empieza con tu propia API key</h2>
-            <p>Crea tu perfil en segundos, gestiona tu clave y prueba todos los endpoints desde una sola interfaz profesional.</p>
-          </div>
-          <div class="cta-band-actions">
-            <a href="/login?mode=register" id="ctaRegisterBtn" class="btn btn-accent btn-lg">Crear cuenta</a>
-            <a href="/support" class="btn btn-secondary btn-lg">Soporte</a>
-          </div>
+        <div class="faq-list reveal">
+          <details class="faq-item">
+            <summary>¿Cómo obtengo mi API key?</summary>
+            <div class="faq-body">Regístrate desde la sección de Acceso. Dentro de tu perfil encontrarás tu clave personal lista para copiar y usar.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Puedo usarla en bots o aplicaciones web?</summary>
+            <div class="faq-body">Sí. Funciona con cualquier lenguaje o plataforma (Node.js, Python, WhatsApp, Telegram, Discord o navegador) mediante peticiones HTTP estándar.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuántas veces puedo cambiar mi clave?</summary>
+            <div class="faq-body">Desde tu perfil puedes generar o personalizar una nueva API key hasta un máximo de 5 cambios por cuenta.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué significa el código HTTP 429?</summary>
+            <div class="faq-body">Indica que alcanzaste el límite temporal de solicitudes por minuto. Espera unos segundos antes de volver a consultar.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo contacto con soporte?</summary>
+            <div class="faq-body">Escríbenos a <strong>fedezyljx@gmail.com</strong> o por WhatsApp al <strong>+54 6242-4280</strong> desde la página de <a href="/support" style="text-decoration:underline;color:var(--ink);">Soporte</a>.</div>
+          </details>
         </div>
       </div>
     </section>
@@ -342,10 +221,10 @@
       <div class="footer-actions">
         <div class="footer-contacts" aria-label="Canales de contacto">
           <a href="mailto:fedezyljx@gmail.com" class="contact-icon-btn" aria-label="Contactar por correo electrónico" title="Correo electrónico">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
           </a>
           <a href="https://wa.me/5462424280" target="_blank" rel="noopener noreferrer" class="contact-icon-btn whatsapp" aria-label="Contactar por WhatsApp" title="WhatsApp">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
           </a>
         </div>
       </div>
@@ -365,7 +244,6 @@
       let currentRawSnippet = ""
       let readyCountTotal = 0
       let endpointsTotal = 0
-      const STACK_COLORS = ["#10b981", "#059669", "#34d399", "#14b8a6", "#52525b", "#0d9488", "#71717a", "#6ee7b7"]
 
       function slugify(str) {
         return String(str || "")
@@ -407,28 +285,35 @@
           return
         }
 
-        const maxCatUses = Math.max(1, ...(liveStats?.categories || []).map((c) => Number(c.uses || 0)))
-        const useBento = !q && catFilter === "all" && filtered.length >= 3
-
-        filtered.forEach((cat, idx) => {
+        filtered.forEach((cat) => {
           const items = cat.items || []
           const count = items.length
           const readyCount = items.filter((i) => (i.status || "ready") === "ready").length
+          const pct = count > 0 ? Math.round((readyCount / count) * 100) : 0
           const sample = items[0]
           const card = document.createElement("a")
           card.href = `/docs#${encodeURIComponent(slugify(cat.name))}`
-          card.className = `cat-card spot-surface reveal stagger-${(idx % 4) + 1}${useBento && idx === 0 ? " is-featured" : ""}`
+          card.className = "cat-card spot-surface reveal"
 
           const top = document.createElement("div")
           const topRow = document.createElement("div")
           topRow.className = "cat-card-top-row"
+
+          const iconWrap = document.createElement("span")
+          iconWrap.className = "cat-card-icon"
+          iconWrap.setAttribute("aria-hidden", "true")
+          iconWrap.innerHTML = window.OmniUI?.getCategoryIcon
+            ? window.OmniUI.getCategoryIcon(cat.name, 17)
+            : ""
+
           const meta = document.createElement("div")
           meta.className = "cat-card-meta"
-          meta.textContent = `${count} ${count === 1 ? "endpoint" : "endpoints"} · ${readyCount} disponibles`
-          const numBadge = document.createElement("span")
-          numBadge.className = "cat-card-index"
-          numBadge.textContent = String(idx + 1).padStart(2, "0")
-          topRow.append(meta, numBadge)
+          const dot = document.createElement("span")
+          dot.className = `cat-status-dot${readyCount === 0 ? " down" : readyCount < count ? " partial" : ""}`
+          const metaText = document.createElement("span")
+          metaText.textContent = `${readyCount}/${count} listas`
+          meta.append(dot, metaText)
+          topRow.append(iconWrap, meta)
 
           const title = document.createElement("h3")
           title.textContent = cat.name
@@ -436,43 +321,44 @@
           desc.textContent = sample?.desc || "Explora los recursos disponibles en esta categoría."
           top.append(topRow, title, desc)
 
-          const catSt = (liveStats?.categories || []).find((c) => c.name === cat.name)
-          const usesVal = Number(catSt?.uses || 0)
-
-          const meter = document.createElement("div")
-          meter.className = "cat-card-meter"
-          meter.setAttribute("aria-hidden", "true")
-          const meterFill = document.createElement("div")
-          meterFill.className = "cat-card-meter-fill"
-          meter.appendChild(meterFill)
-          top.appendChild(meter)
-          const pct = usesVal > 0 ? Math.max(8, Math.round((usesVal / maxCatUses) * 100)) : (readyCount > 0 ? 12 : 0)
-          requestAnimationFrame(() => {
-            meterFill.style.width = `${pct}%`
+          const routesWrap = document.createElement("div")
+          routesWrap.className = "cat-card-routes"
+          items.slice(0, 2).forEach((ep) => {
+            const tag = document.createElement("span")
+            tag.className = "cat-route-tag"
+            tag.textContent = String(ep.path || "").split("?")[0]
+            routesWrap.appendChild(tag)
           })
+          if (items.length > 2) {
+            const more = document.createElement("span")
+            more.className = "cat-route-tag more"
+            more.textContent = `+${items.length - 2} más`
+            routesWrap.appendChild(more)
+          }
+          if (routesWrap.childNodes.length) top.appendChild(routesWrap)
 
-          const usesWrap = document.createElement("div")
-          usesWrap.className = "cat-card-uses"
-          const usesLabel = document.createElement("span")
-          usesLabel.innerHTML = `<strong>${usesVal}</strong> ${usesVal === 1 ? "uso" : "usos"}`
-          usesWrap.appendChild(usesLabel)
-          const sep = document.createElement("span")
-          sep.setAttribute("aria-hidden", "true")
-          sep.textContent = "·"
-          const last = document.createElement("span")
-          last.textContent = catSt?.lastUsedAt && window.OmniStats ? window.OmniStats.formatShortTime(catSt.lastUsedAt) : "Sin uso reciente"
-          usesWrap.append(sep, last)
-          top.appendChild(usesWrap)
+          const bottom = document.createElement("div")
+          bottom.className = "cat-card-bottom"
+          const bar = document.createElement("div")
+          bar.className = "cat-card-bar"
+          bar.setAttribute("aria-hidden", "true")
+          const barFill = document.createElement("div")
+          barFill.className = "cat-card-bar-fill"
+          barFill.style.width = `${pct}%`
+          bar.appendChild(barFill)
 
           const foot = document.createElement("div")
           foot.className = "cat-card-foot"
           const label = document.createElement("span")
-          label.textContent = "Explorar categoría"
+          label.textContent = "Explorar rutas"
           const arrow = document.createElement("span")
-          arrow.textContent = "→"
+          arrow.className = "cat-foot-arrow"
+          arrow.setAttribute("aria-hidden", "true")
+          arrow.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
           foot.append(label, arrow)
+          bottom.append(bar, foot)
 
-          card.append(top, foot)
+          card.append(top, bottom)
           grid.appendChild(card)
         })
 
@@ -481,9 +367,7 @@
 
       function renderHealthList(statsCategories) {
         const list = document.getElementById("homeHealthList")
-        if (!list) return
-        if (!allCategories.length) return
-        const maxUses = Math.max(1, ...(statsCategories || []).map((c) => Number(c.uses || 0)))
+        if (!list || !allCategories.length) return
         list.innerHTML = ""
         allCategories.forEach((cat) => {
           const items = cat.items || []
@@ -491,60 +375,32 @@
           const st = (statsCategories || []).find((c) => c.name === cat.name)
           const row = document.createElement("div")
           row.className = "health-row"
-          const top = document.createElement("div")
-          top.className = "health-row-top"
-          const name = document.createElement("strong")
+
+          const name = document.createElement("div")
+          name.className = "health-row-name"
           name.textContent = cat.name
-          const parts = [`${readyCount}/${items.length} ok`]
-          if (st?.uses) parts.push(`${st.uses} usos`)
-          if (st?.avgMs !== null && st?.avgMs !== undefined) parts.push(`${st.avgMs} ms`)
-          const info = document.createElement("span")
-          info.textContent = parts.join(" · ")
-          top.append(name, info)
 
           const track = document.createElement("div")
           track.className = "health-row-track"
           const fill = document.createElement("div")
           fill.className = "health-row-fill"
           track.appendChild(fill)
-          row.append(top, track)
+
+          const parts = [`${readyCount}/${items.length} ok`]
+          if (st?.uses) parts.push(`${st.uses} usos`)
+          if (st?.avgMs !== null && st?.avgMs !== undefined) parts.push(`${st.avgMs} ms`)
+          const info = document.createElement("div")
+          info.className = "health-row-meta"
+          info.textContent = parts.join(" · ")
+
+          row.append(name, track, info)
           list.appendChild(row)
 
-          const pct = st?.uses > 0
-            ? Math.max(12, Math.round((st.uses / maxUses) * 100))
-            : (items.length > 0 ? Math.round((readyCount / items.length) * 100) : 0)
+          const pct = items.length > 0 ? Math.round((readyCount / items.length) * 100) : 0
           requestAnimationFrame(() => {
             fill.style.width = `${pct}%`
           })
         })
-      }
-
-      function renderMarquee() {
-        const bar = document.getElementById("apiMarqueeBar")
-        const track = document.getElementById("apiMarqueeTrack")
-        if (!bar || !track || !allCategories.length) return
-        bar.style.display = "block"
-        track.innerHTML = ""
-        const makeGroup = () => {
-          const frag = document.createDocumentFragment()
-          allCategories.forEach((cat) => {
-            const count = (cat.items || []).length
-            const a = document.createElement("a")
-            a.href = `/docs#${encodeURIComponent(slugify(cat.name))}`
-            a.className = "api-marquee-item"
-            const label = document.createElement("span")
-            label.textContent = `${cat.name} (${count})`
-            const sep = document.createElement("span")
-            sep.className = "api-marquee-sep"
-            sep.setAttribute("aria-hidden", "true")
-            sep.textContent = "◆"
-            a.append(label, sep)
-            frag.appendChild(a)
-          })
-          return frag
-        }
-        track.appendChild(makeGroup())
-        track.appendChild(makeGroup())
       }
 
       function buildSnippet(ep, lang) {
@@ -640,79 +496,22 @@
 
       document.getElementById("workbenchCopyBtn")?.addEventListener("click", () => {
         if (currentRawSnippet && window.OmniUI?.copy) {
-          window.OmniUI.copy(currentRawSnippet, "Ejemplo copiado al portapapeles")
+          window.OmniUI.copy(currentRawSnippet, "Ejemplo copiado")
         }
       })
 
-      function renderStackedBar(statsCategories) {
-        const bar = document.getElementById("usageStackedBar")
-        const legend = document.getElementById("usageStackedLegend")
-        const titleEl = document.getElementById("stackedTitle")
-        const subEl = document.getElementById("stackedSub")
-        if (!bar || !legend) return
-
-        const hasLiveUses = Array.isArray(statsCategories) && statsCategories.some((c) => Number(c.uses || 0) > 0)
-        let rows = []
-        if (hasLiveUses) {
-          rows = statsCategories
-            .filter((c) => Number(c.uses || 0) > 0)
-            .map((c) => ({ name: c.name, val: Number(c.uses || 0) }))
-          if (titleEl) titleEl.textContent = "Proporción de usos"
-          if (subEl) subEl.textContent = "Solicitudes reales"
-        } else if (allCategories.length) {
-          rows = allCategories
-            .map((c) => ({ name: c.name, val: (c.items || []).length }))
-            .filter((r) => r.val > 0)
-          if (titleEl) titleEl.textContent = "Proporción del catálogo"
-          if (subEl) subEl.textContent = "Endpoints por categoría"
-        }
-
-        bar.innerHTML = ""
-        legend.innerHTML = ""
-        const total = rows.reduce((sum, r) => sum + r.val, 0)
-        if (!total) return
-
-        rows.forEach((r, idx) => {
-          const pct = Math.max(2, Math.round((r.val / total) * 100))
-          const color = STACK_COLORS[idx % STACK_COLORS.length]
-          const seg = document.createElement("div")
-          seg.className = "usage-stacked-seg"
-          seg.style.flex = `${r.val} 0 0%`
-          seg.style.background = color
-          seg.title = `${r.name}: ${r.val} (${pct}%)`
-          bar.appendChild(seg)
-
-          const leg = document.createElement("div")
-          leg.className = "usage-legend-item"
-          const sw = document.createElement("span")
-          sw.className = "usage-legend-swatch"
-          sw.style.background = color
-          const txt = document.createElement("span")
-          txt.textContent = `${r.name} · ${pct}%`
-          leg.append(sw, txt)
-          legend.appendChild(leg)
-        })
-      }
-
-      function renderHealthMeters(data) {
+      function renderHealthSummary(data) {
         const readyPct = endpointsTotal > 0 ? Math.round((readyCountTotal / endpointsTotal) * 100) : 0
         const readyText = document.getElementById("healthReadyPct")
-        const readyBar = document.getElementById("healthReadyBar")
         if (readyText) readyText.textContent = endpointsTotal > 0 ? `${readyPct}%` : "—"
-        if (readyBar) requestAnimationFrame(() => (readyBar.style.width = `${readyPct}%`))
 
         const sucPct = data && data.successRate !== null ? Math.min(100, Math.max(0, Number(data.successRate))) : null
         const sucText = document.getElementById("healthSuccessPct")
-        const sucBar = document.getElementById("healthSuccessBar")
         if (sucText) sucText.textContent = sucPct === null ? "—" : `${sucPct}%`
-        if (sucBar) requestAnimationFrame(() => (sucBar.style.width = `${sucPct ?? 0}%`))
 
         const latMs = data && data.avgLatencyMs !== null ? Number(data.avgLatencyMs) : null
-        const speedPct = latMs !== null ? Math.max(12, Math.min(100, Math.round((1 - Math.min(latMs, 2500) / 2800) * 100))) : null
         const spdText = document.getElementById("healthSpeedPct")
-        const spdBar = document.getElementById("healthSpeedBar")
         if (spdText) spdText.textContent = latMs === null ? "—" : `${latMs} ms`
-        if (spdBar) requestAnimationFrame(() => (spdBar.style.width = `${speedPct ?? 0}%`))
       }
 
       function renderNotices(notifs) {
@@ -721,12 +520,12 @@
         if (!Array.isArray(notifs) || !notifs.length) return
         section.style.display = "block"
         list.innerHTML = ""
-        notifs.slice(0, 4).forEach((n, idx) => {
+        notifs.slice(0, 4).forEach((n) => {
           const card = document.createElement("article")
-          card.className = `notice-card reveal stagger-${(idx % 2) + 1}`
+          card.className = "notice-card spot-surface reveal"
           const date = document.createElement("div")
           date.className = "mono muted"
-          date.style.fontSize = "0.75rem"
+          date.style.fontSize = "0.72rem"
           date.textContent = n.date || ""
           const h3 = document.createElement("h3")
           h3.textContent = n.title || "Aviso"
@@ -785,15 +584,12 @@
             const label = document.createElement("span")
             label.textContent = session.user.name || "Perfil"
             chip.appendChild(label)
-            actions.appendChild(chip)
+            const menuTrigger = actions.querySelector("#omniDrawerOpenBtn")
+            actions.insertBefore(chip, menuTrigger || null)
 
             const heroBtn = document.getElementById("heroAuthBtn")
             heroBtn.href = "#estado"
             heroBtn.textContent = "Ver estado"
-
-            const ctaBtn = document.getElementById("ctaRegisterBtn")
-            ctaBtn.href = "/docs"
-            ctaBtn.textContent = "Abrir probador"
           }
 
           const name = settings.name || "OmniAPI"
@@ -807,7 +603,9 @@
           const statusStr = settings.maintenance?.enabled
             ? "Mantenimiento"
             : settings.header?.status || "Operativo"
-          document.getElementById("heroStatus").textContent = statusStr
+          const heroStatus = document.getElementById("heroStatus")
+          heroStatus.textContent = statusStr
+          if (settings.maintenance?.enabled) heroStatus.style.color = "var(--warning)"
           const hGlobal = document.getElementById("healthGlobalStatus")
           if (hGlobal) {
             hGlobal.textContent = statusStr
@@ -832,10 +630,8 @@
 
           renderCategoryCards()
           renderHealthList(liveStats?.categories)
-          renderMarquee()
           initWorkbench()
-          renderHealthMeters(liveStats)
-          renderStackedBar(liveStats?.categories)
+          renderHealthSummary(liveStats)
           renderNotices(notifs)
         })
         .catch(() => {
@@ -843,18 +639,11 @@
             '<p class="muted">No se pudo cargar el catálogo en este momento.</p>'
         })
 
-      function tickClockAndUptime() {
-        if (!window.OmniStats) return
-        const now = new Date()
-        const clockEl = document.getElementById("homeClockTime")
-        const dateEl = document.getElementById("homeClockDate")
-        if (clockEl) clockEl.textContent = window.OmniStats.formatClock(now)
-        if (dateEl) dateEl.textContent = window.OmniStats.formatDateLong(now)
-        if (uptimeSyncedAt > 0) {
-          const elapsed = Math.floor((Date.now() - uptimeSyncedAt) / 1000)
-          const upEl = document.getElementById("homeUptime")
-          if (upEl) upEl.textContent = `${window.OmniStats.formatUptime(uptimeBaseSec + elapsed)} activo`
-        }
+      function tickUptime() {
+        if (!window.OmniStats || uptimeSyncedAt <= 0) return
+        const elapsed = Math.floor((Date.now() - uptimeSyncedAt) / 1000)
+        const upEl = document.getElementById("homeUptime")
+        if (upEl) upEl.textContent = `${window.OmniStats.formatUptime(uptimeBaseSec + elapsed)} activo`
       }
 
       function renderLiveStats(data) {
@@ -862,29 +651,24 @@
         liveStats = data
         uptimeBaseSec = Number(data.uptimeSeconds || 0)
         uptimeSyncedAt = Date.now()
-        tickClockAndUptime()
+        tickUptime()
 
-        const totalEl = document.getElementById("homeUsesTotal")
-        const todayEl = document.getElementById("homeUsesToday")
+        window.OmniUI.animateCount(document.getElementById("homeUsesTotal"), data.totalRequests || 0)
+        window.OmniUI.animateCount(document.getElementById("homeUsesToday"), data.requestsToday || 0)
         const hourSubEl = document.getElementById("homeUsesHourSub")
-        const lastEl = document.getElementById("homeLastReq")
-
-        window.OmniUI.animateCount(totalEl, data.totalRequests || 0)
-        window.OmniUI.animateCount(todayEl, data.requestsToday || 0)
         if (hourSubEl) hourSubEl.textContent = `${data.requestsLastHour || 0} en la última hora`
-        if (lastEl) lastEl.textContent = data.lastRequestAt ? `Último: ${window.OmniStats.formatShortTime(data.lastRequestAt)}` : "Sin solicitudes aún"
+        const lastEl = document.getElementById("homeLastReq")
+        if (lastEl) lastEl.textContent = data.lastRequestAt ? `Última solicitud: ${window.OmniStats.formatShortTime(data.lastRequestAt)}` : "Sin solicitudes registradas"
 
         renderHealthList(data.categories)
-        renderHealthMeters(data)
-        renderStackedBar(data.categories)
-        if (allCategories.length) renderCategoryCards()
+        renderHealthSummary(data)
       }
 
       async function loadStats() {
         try {
           if (window.OmniStats) renderLiveStats(await window.OmniStats.fetchStats())
         } catch {
-          // keep quiet on transient failure
+          // quiet on transient failure
         }
       }
 
@@ -897,9 +681,8 @@
         })
       }
 
-      tickClockAndUptime()
       loadStats()
-      setInterval(tickClockAndUptime, 1000)
+      setInterval(tickUptime, 1000)
       setInterval(() => {
         if (!document.hidden) loadStats()
       }, 30000)

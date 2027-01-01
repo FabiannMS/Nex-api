@@ -1,6 +1,12 @@
 (function () {
   const THEME_KEY = "omni_theme"
   const mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null
+  const ua = navigator.userAgent || ""
+  const isFirefox = /firefox|fxios/i.test(ua)
+  const isSafari = /safari/i.test(ua) && !/chrome|crios|chromium|edg|opr|opera/i.test(ua)
+  if (!isFirefox && !isSafari) {
+    document.documentElement.classList.add("liquid-refract")
+  }
 
   function resolveIsDark(pref) {
     if (pref === "dark") return true
@@ -195,7 +201,7 @@
       closeBtn.className = "btn-ghost"
       closeBtn.style.cssText = "border:none;padding:0 4px;font-size:16px;line-height:1;"
       closeBtn.setAttribute("aria-label", "Cerrar")
-      closeBtn.textContent = "×"
+      closeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
       closeBtn.addEventListener("click", () => el.remove())
       el.appendChild(msg)
       el.appendChild(closeBtn)
